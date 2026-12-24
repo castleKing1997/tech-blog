@@ -1,10 +1,10 @@
 ---
 layout: default
 title: JVM 读牌器与自测题
-description: 粘一行 GC 日志或一句 OOM 报错，它告诉你是哪个收集器、哪块内存、被哪个参数管着；下面八道选择题点一下就能对答案。
+description: 粘一行 GC 日志或一句 OOM 异常，它告诉你这是哪个收集器、对应哪个内存区域、由哪个参数控制；下面八道选择题点一下就能对答案。
 ---
 
-<p>线上拿到的证据通常只有两样：<b>一行 GC 日志</b>，或者<b>一句报错头</b>。把任意一种粘进下面的框，看它落在哪块内存、被哪个参数管着。</p>
+<p>线上拿到的证据通常只有两样：<b>一行 GC 日志</b>，或者<b>一句异常信息</b>。把任意一种粘进下面的框，看它对应哪个区域、被哪个参数管着。</p>
 
 <style>
   .board { border: 1px solid #e5e5e5; background: #f8f6f1; padding: 1rem 1.1rem; margin: 1.2rem 0 1.6rem; }
@@ -110,7 +110,7 @@ description: 粘一行 GC 日志或一句 OOM 报错，它告诉你是哪个收�
     { match: /StackOverflowError/i, region: '虚拟机栈', tag: 'ok', valve: '-Xss',
       advice: '它不是 OutOfMemoryError，是 Error 下面并列的另一个类。撞的是深度上限：先找死递归，再考虑加 -Xss。' },
     { match: /unable to create new native thread|Out of Memory Error/i, region: '其他', tag: 'off', valve: '视情况',
-      advice: '报错头没给出明确门牌，去看完整堆栈里的第一行和 jstat 的 O / FGC 两列。' }
+      advice: '这句没指出具体区域，去看完整堆栈的第一行和 jstat 的 O / FGC 两列。' }
   ];
 
   var collectorMap = [
@@ -145,19 +145,19 @@ description: 粘一行 GC 日志或一句 OOM 报错，它告诉你是哪个收�
         if (oomMap[i].match.test(text)) { hit = oomMap[i]; break; }
       }
       if (!hit) hit = oomMap[oomMap.length - 1];
-      el('kind').innerHTML = '<span class="tag ' + hit.tag + '">报错头</span>这一句是异常，不是 GC 日志';
+      el('kind').innerHTML = '<span class="tag ' + hit.tag + '">异常信息</span>这一句是异常，不是 GC 日志';
       el('collector').innerHTML = '<span class="none">—</span>';
       el('phase').innerHTML = '<span class="none">—</span>';
       el('region').innerHTML = '<b>' + hit.region + '</b>';
       el('valve').innerHTML = '<code>' + hit.valve + '</code>';
-      el('numbers').innerHTML = '<span class="none">报错头里没有读数，读数是现场查出来的</span>';
+      el('numbers').innerHTML = '<span class="none">这句异常里没有读数，读数是现场查出来的</span>';
       el('advice').textContent = hit.advice;
       return;
     }
 
     var isGc = /\[GC|Full GC|GC pause/.test(text);
     if (!isGc) {
-      el('kind').innerHTML = '<span class="tag off">看不懂</span>既不是 GC 日志，也不是 OOM 报错头';
+      el('kind').innerHTML = '<span class="tag off">看不懂</span>既不是 GC 日志，也不是 OOM 异常';
       el('collector').innerHTML = el('phase').innerHTML = el('region').innerHTML = el('valve').innerHTML = el('numbers').innerHTML = el('advice').innerHTML = '<span class="none">—</span>';
       return;
     }
