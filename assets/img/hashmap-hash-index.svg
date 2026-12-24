@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 500" width="820" height="500" role="img" aria-label="hashCode 扰动后取下标：65537 与 1 的低四位相同，扰动后分开">
+  <style>
+    .t { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1a1a1a; }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #1a1a1a; }
+    .name { font-size: 15px; font-weight: 600; }
+    .sub { font-size: 12.5px; fill: #555; }
+    .lab { font-size: 12.5px; fill: #555; }
+    .hot { fill: #b3261e; }
+    .box { fill: #ffffff; stroke: #555; stroke-width: 1.2; }
+    .soft { fill: #f6f5f2; stroke: #555; stroke-width: 1.2; }
+    .edge { stroke: #555; stroke-width: 1.2; fill: none; }
+    .note { fill: #fffefb; stroke: #e5e5e5; stroke-width: 1.2; }
+  </style>
+
+  <rect x="0" y="0" width="820" height="500" fill="#fffefb"/>
+
+  <!-- key -->
+  <rect class="box" x="40" y="30" width="190" height="50" rx="3"/>
+  <text class="t name" x="56" y="61">key = 65537</text>
+
+  <line class="edge" x1="135" y1="80" x2="135" y2="106" marker-end="url(#a1)"/>
+
+  <!-- hashCode split -->
+  <rect class="soft" x="40" y="112" width="360" height="108" rx="3"/>
+  <text class="t mono" x="56" y="136" font-size="13.5">hashCode() = 0x00010001</text>
+  <rect class="box" x="56" y="146" width="160" height="34" rx="2"/>
+  <text class="t mono" x="70" y="169" font-size="13">高 16 位  0001</text>
+  <rect class="box" x="228" y="146" width="160" height="34" rx="2"/>
+  <text class="t mono" x="242" y="169" font-size="13">低 16 位  0001</text>
+  <text class="t lab" x="56" y="202">容量 16 时，取下标只用到低 4 位，高 28 位白扔。</text>
+
+  <line class="edge" x1="220" y1="220" x2="220" y2="252" marker-end="url(#a1)"/>
+  <text class="t lab" x="232" y="244">h &gt;&gt;&gt; 16</text>
+
+  <!-- shifted -->
+  <rect class="box" x="40" y="258" width="220" height="46" rx="3"/>
+  <text class="t mono" x="56" y="287" font-size="13.5">0x0000 0001</text>
+
+  <line class="edge" x1="150" y1="304" x2="150" y2="334" marker-end="url(#a1)"/>
+  <text class="t lab" x="162" y="326">h ^ (h &gt;&gt;&gt; 16)</text>
+
+  <!-- xor result -->
+  <rect class="box" x="40" y="340" width="220" height="46" rx="3"/>
+  <text class="t mono" x="56" y="369" font-size="13.5">0x0000 0000</text>
+  <text class="t lab" x="276" y="367">低 4 位变成 0000</text>
+
+  <line class="edge" x1="150" y1="386" x2="150" y2="416" marker-end="url(#a1)"/>
+  <text class="t lab" x="162" y="408">&amp; (16 - 1) = &amp; 0b1111</text>
+
+  <!-- bucket -->
+  <rect class="box" x="40" y="422" width="220" height="48" rx="3"/>
+  <text class="t name" x="56" y="453">桶 0</text>
+  <text class="t sub" x="140" y="453">index = 0b0000 = 0</text>
+
+  <!-- right notes -->
+  <rect class="note" x="440" y="112" width="346" height="150" rx="3"/>
+  <text class="t name" x="458" y="140" font-size="14">不扰动会怎样</text>
+  <text class="t mono" x="458" y="170" font-size="12.5">(16 - 1) &amp; 0x00010001</text>
+  <text class="t mono" x="458" y="194" font-size="12.5">= 0b0000 0001 = 1</text>
+  <text class="t sub" x="458" y="222">桶 1。而 key = 1 的 hashCode 是 0x0001，</text>
+  <text class="t sub" x="458" y="242">低 4 位同样是 0001，也落桶 1。</text>
+
+  <rect class="note" x="440" y="280" width="346" height="96" rx="3"/>
+  <text class="t sub" x="458" y="306">同一批 1000 个只差高位的 key：</text>
+  <text class="t mono" x="458" y="330" font-size="12.5">不扰动  1 个桶，最长链 1000</text>
+  <text class="t mono" x="458" y="352" font-size="12.5">扰动后 16 个桶，最长链 63</text>
+
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>

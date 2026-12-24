@@ -328,6 +328,11 @@ java -Xmx64m -Xmn24m -cp out JvmLab promote
 
 **所以「活对象总量小于老年代就够用」这个估算靠不住**，实际晋升量可能是活对象的两倍。
 
+<figure>
+  <img src="{{ '/assets/img/jvm-promote-level.svg' | relative_url }}" alt="六轮实验里老年代已用量与活对象总量的对比折线：老年代每轮涨 6,152 KB，一直是活对象的两倍，第六轮 Full GC 后回落到 19,164 KB">
+  <figcaption>红线和灰线一直平行：老年代水位约等于活对象的两倍，直到第六轮那次整堆回收才被压回真实的存活量。</figcaption>
+</figure>
+
 至于 Survivor 为什么装不住，看它自己的 max：3,072 → 1,536，一路在缩。
 
 上限越小，下一轮越装不住；越装不住，越容易直接晋升；老年代顶得越快。

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 350" width="820" height="350" role="img" aria-label="扩容拆链：按 e.hash &amp; oldCap 这一位把一条链分成留在原位和搬到 j+oldCap 两条">
+  <style>
+    .t { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1a1a1a; }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #1a1a1a; }
+    .name { font-size: 14.5px; font-weight: 600; }
+    .sub { font-size: 12.5px; fill: #555; }
+    .lab { font-size: 12.5px; fill: #555; }
+    .hot { font-size: 12.5px; fill: #b3261e; }
+    .box { fill: #ffffff; stroke: #555; stroke-width: 1.2; }
+    .node { fill: #f6f5f2; stroke: #555; stroke-width: 1.2; }
+    .edge { stroke: #555; stroke-width: 1.2; fill: none; }
+    .faint { stroke: #999; stroke-width: 1.1; fill: none; stroke-dasharray: 4 4; }
+  </style>
+
+  <rect x="0" y="0" width="820" height="350" fill="#fffefb"/>
+
+  <!-- input -->
+  <text class="t lab" x="40" y="46">扩容前 · 表长 16</text>
+  <text class="t name" x="40" y="72" font-size="13.5">bucket[1]</text>
+
+  <rect class="node" x="40" y="86" width="104" height="42" rx="3"/>
+  <text class="t mono" x="56" y="112" font-size="12.5">h1</text>
+  <line class="edge" x1="72" y1="128" x2="72" y2="152" marker-end="url(#a2)"/>
+  <rect class="node" x="40" y="158" width="104" height="42" rx="3"/>
+  <text class="t mono" x="56" y="184" font-size="12.5">h17</text>
+  <line class="edge" x1="72" y1="200" x2="72" y2="224" marker-end="url(#a2)"/>
+  <rect class="node" x="40" y="230" width="104" height="42" rx="3"/>
+  <text class="t mono" x="56" y="256" font-size="12.5">h33</text>
+
+  <!-- gate -->
+  <rect class="box" x="212" y="140" width="196" height="86" rx="3"/>
+  <text class="t name" x="230" y="170" font-size="14">e.hash &amp; oldCap</text>
+  <text class="t sub" x="230" y="192">只看这一位：oldCap = 16</text>
+  <text class="t sub" x="230" y="212">不重算 hash，尾插保序</text>
+
+  <line class="edge" x1="144" y1="183" x2="204" y2="183" marker-end="url(#a2)"/>
+  <text class="t lab" x="150" y="174">逐个看</text>
+
+  <path class="faint" d="M 408 166 H 470 V 128 H 500"/>
+  <text class="t hot" x="416" y="158">= 0</text>
+
+  <path class="faint" d="M 408 202 H 470 V 292 H 500"/>
+  <text class="t hot" x="416" y="220">= 16</text>
+
+  <!-- output lo -->
+  <text class="t lab" x="510" y="70">扩容后 · 表长 32</text>
+  <text class="t name" x="510" y="100" font-size="13.5">bucket[1]</text>
+  <rect class="node" x="510" y="112" width="104" height="42" rx="3"/>
+  <text class="t mono" x="526" y="138" font-size="12.5">h1</text>
+  <line class="edge" x1="542" y1="154" x2="542" y2="174" marker-end="url(#a2)"/>
+  <rect class="node" x="510" y="180" width="104" height="42" rx="3"/>
+  <text class="t mono" x="526" y="206" font-size="12.5">h33</text>
+  <text class="t sub" x="636" y="140">留在原位，顺序不变</text>
+
+  <!-- output hi -->
+  <text class="t name" x="510" y="272" font-size="13.5">bucket[17]</text>
+  <rect class="node" x="510" y="284" width="104" height="42" rx="3"/>
+  <text class="t mono" x="526" y="310" font-size="12.5">h17</text>
+  <text class="t sub" x="636" y="300">搬到 j + oldCap = 1 + 16</text>
+
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>

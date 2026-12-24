@@ -115,6 +115,11 @@ bucket[1] = 1=1       (key=1,     hashCode=1,     naive index=1)
 
 两个 `hashCode` 的低 4 位一模一样，朴素下标都是 1，注定撞一起。异或完 `65537 ^ 1 = 65536`，低 4 位变 0，落进 0 号桶，躲开了。
 
+<figure>
+  <img src="{{ '/assets/img/hashmap-hash-index.svg' | relative_url }}" alt="key 65537 的 hashCode 拆成高低 16 位，高位移到低位异或后低 4 位清零，落进 0 号桶；右边是不扰动时的落桶结果">
+  <figcaption>同一个 hashCode，只补了一步高位异或，落桶就从 1 变成了 0。</figcaption>
+</figure>
+
 顺便说一句容量为什么必须是 2 的幂。
 
 只有 2 的幂，`n-1` 的二进制才是连续的低位全 1，`&` 才等价于取模，还能用满每个桶。
@@ -233,6 +238,11 @@ table=32 threshold=24
 
 一条链拆成两条：`1` 和 `33` 留在 1 号桶（相对顺序没变），`17` 搬到 17 号桶。
 
+<figure>
+  <img src="{{ '/assets/img/hashmap-resize-split.svg' | relative_url }}" alt="bucket[1] 上 h1、h17、h33 三条链，按 e.hash & oldCap 这一位分成两支：等于 0 留在 bucket[1] 且顺序不变，等于 16 搬到 bucket[17]">
+  <figcaption>判据只有一位，去处分两条；原来 h1 → h17 → h33 的顺序，搬完还是 h1 → h33。</figcaption>
+</figure>
+
 **「扩容不打乱顺序」不是巧合，是写法决定的。**
 
 那「扩容会倒序」这个说法哪来的？JDK 7。它的 `transfer` 是这么搬的：
@@ -293,6 +303,11 @@ put  size   table   bucket[1]    chainLen
 **第 11 个才同时满足「链上有 8 个」和「表长 ≥ 64」，你才第一次看到 `TreeNode`。**
 
 这就是第二个扩容入口：不是 `size > threshold`，而是「某个桶挤到 8、但表还太小」。
+
+<figure>
+  <img src="{{ '/assets/img/hashmap-resize-entries.svg' | relative_url }}" alt="扩容的两个入口（size 超过阈值、桶里链到 8 但表长不足 64）汇到同一个 resize；链 ≥ 8 且表长 ≥ 64 才真正树化">
+  <figcaption>两条判断走的是同一个 `resize()`；树化要等表本身长到 64 之后。</figcaption>
+</figure>
 
 也正因为有这条，默认容量 16 的表上你几乎看不到树化——真挤到 8 个，扩容先把冲突摊薄了。
 
