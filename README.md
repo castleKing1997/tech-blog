@@ -8,7 +8,7 @@
 
 - `_posts/` — 文章源文件（Markdown），文件名即 URL 的 slug
 - `code/` — 每篇文章的配套代码，可独立编译运行
-- `demo/` — 浏览器里能直接用的演算器与自测卡
+- `demo/` — 浏览器里能直接用的演算器与自测题
 - `assets/site.css`、`_layouts/` — 站点样式与布局
 - `docs/agents/` — 仓库的 agent 配置（issue 跟踪、标签、文档布局）
 

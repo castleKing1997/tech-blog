@@ -1,7 +1,7 @@
 ---
 layout: default
-title: 落桶演算器与自测卡
-description: 输入一个 hash 和一个容量，看它扰动前后落在几号桶、扩容后又去哪；下面五张自测卡可以直接对答案。
+title: 落桶演算器与自测题
+description: 输入一个 hash 和一个容量，看它扰动前后落在几号桶、扩容后又去哪；下面五道选择题点一下就能对答案。
 ---
 
 <p>`HashMap` 取下标只有一行：<code>(n - 1) &amp; hash</code>。把 hash 和容量填进去，三步都能自己算出来，不用背。</p>
@@ -23,12 +23,24 @@ description: 输入一个 hash 和一个容量，看它扰动前后落在几号�
   .verdict { font-weight: 600; }
   .verdict.stay { color: #1d6f42; }
   .verdict.move { color: #b3261e; }
-  .cards { margin-top: 2.4rem; }
-  .cards details { border: 1px solid #e5e5e5; border-left: 3px solid #d8d5cc; padding: .7rem .9rem; margin: .7rem 0; background: #fff; }
-  .cards details[open] { border-left-color: #b3261e; background: #fffdf8; }
-  .cards summary { cursor: pointer; font-size: .95rem; }
-  .cards summary::marker { color: #b3261e; }
-  .cards p { margin: .6rem 0 0; font-size: .9rem; color: #333; }
+
+  .quiz { margin-top: 2.6rem; }
+  .quiz .bar { display: flex; align-items: baseline; gap: 1rem; font-size: .85rem; color: #555; margin-bottom: 1rem; }
+  .quiz .bar button { font: inherit; font-size: .8rem; padding: .2rem .6rem; border: 1px solid #d8d5cc; background: #fff; cursor: pointer; }
+  .quiz .q { border-top: 1px solid #e5e5e5; padding: 1rem 0 .4rem; }
+  .quiz .q h3 { font-size: .98rem; margin: 0 0 .7rem; line-height: 1.6; }
+  .quiz .q h3 .no { color: #b3261e; margin-right: .35rem; }
+  .quiz .opt { display: block; width: 100%; text-align: left; font: inherit; font-size: .9rem; line-height: 1.6; padding: .45rem .7rem; margin: .35rem 0; border: 1px solid #e0ddd5; background: #fff; cursor: pointer; border-radius: 3px; }
+  .quiz .opt:hover:not(:disabled) { border-color: #b3261e; }
+  .quiz .opt:disabled { cursor: default; }
+  .quiz .opt .key { display: inline-block; width: 1.3rem; color: #999; }
+  .quiz .opt.ok { border-color: #1d6f42; background: #f2f8f2; }
+  .quiz .opt.ok .key { color: #1d6f42; font-weight: 700; }
+  .quiz .opt.bad { border-color: #b3261e; background: #fdf3f2; }
+  .quiz .opt.bad .key { color: #b3261e; font-weight: 700; }
+  .quiz .why { display: none; font-size: .86rem; color: #444; background: #faf8f3; border-left: 3px solid #d8d5cc; padding: .5rem .7rem; margin: .3rem 0 .8rem; }
+  .quiz .why.show { display: block; }
+  .quiz .why b { color: #1a1a1a; }
 </style>
 
 <div class="lab">
@@ -65,42 +77,18 @@ description: 输入一个 hash 和一个容量，看它扰动前后落在几号�
       <tr><th>扩容到 <span id="nextCapLabel"></span> 之后</th><td id="after"></td></tr>
     </tbody>
   </table>
-  <p style="font-size:.8rem;color:#666;margin:.8rem 0 0">红色那几位就是 mask 之外、参与不了下标计算的高位——第 2 行的红色部分被扰动搬到了低位，才让它们有用。</p>
+  <p style="font-size:.8rem;color:#666;margin:.8rem 0 0">红色那几位就是 mask 之外、参与不了下标计算的高位——扰动把其中低半个字的部分搬进了低位，才让它们有用。</p>
 </div>
 
 <p>三个先手算再对照的例子：容量 16 时，<code>4097</code> 落在哪？<code>65536</code> 这种「只有高位是 1」的 hash 又会怎样？点上面的按钮就能看。</p>
 
-<div class="cards">
-
-<h2>五张自测卡</h2>
-
-<p style="font-size:.9rem;color:#555">先出声讲一遍，再点开对答案。磕巴就是没通。</p>
-
-<details>
-  <summary>1. 默认容量 16，阈值是多少，怎么来的？</summary>
-  <p>12，等于 16 × 0.75。第一次 <code>put</code> 时才建表，建完 <code>table.length=16</code>、<code>threshold=12</code>；本仓库 <code>PutWalkthrough</code> 的第一行输出就是这个。</p>
-</details>
-
-<details>
-  <summary>2. 一个桶里已经有 8 个节点，第 9 个元素进来会树化吗？</summary>
-  <p>不会。第 9 个元素把链撑到 9 个、确实触发了 <code>treeifyBin</code>，但它先看表长：16 不够 64，于是只做一次扩容到 32。到第 11 个元素、表长已经是 64，才真的变 <code>TreeNode</code>。见 <code>TreeifyGate</code>。</p>
-</details>
-
-<details>
-  <summary>3. 扩容之后，同一条链上的顺序会变吗？凭什么？</summary>
-  <p>不会变。JDK 8 的 <code>resize</code> 里那条链是尾插（<code>loTail.next = e</code>），只看 <code>e.hash &amp; oldCap</code> 一位决定留在 <code>j</code> 还是去 <code>j + oldCap</code>，源码注释写的就是 <code>// preserve order</code>。倒序是 JDK 7 头插 <code>transfer</code> 的行为。</p>
-</details>
-
-<details>
-  <summary>4. 容量为什么必须是 2 的幂？</summary>
-  <p>三个理由叠在一起：<code>n-1</code> 只有在 2 的幂时二进制才全是低位 1，<code>&amp;</code> 才等价于取模、且每个桶都用得上；mask 低位全 1 也才保证扰动后的值能铺开；扩容后 mask 只多一位，才可能「只看一位」定去向。</p>
-</details>
-
-<details>
-  <summary>5. 树退回链表的阈值是几，为什么不能也是 8？</summary>
-  <p>6。实测：树里剩 6 个节点时还是 <code>TreeNode</code>，再删一个到 5 就退回 <code>Node</code>。和 8 之间留一格，是为了避免卡在第 8 个节点上反复增删导致「树化—退化」来回抖，每次转换都要新建一堆节点，比链表本身还贵。</p>
-</details>
-
+<div class="quiz">
+  <h2 style="border:0;padding-top:0">五道选择题</h2>
+  <div class="bar">
+    <span id="score">答对 0 / 5</span>
+    <button id="resetQuiz" type="button">重做一遍</button>
+  </div>
+  <div id="quizBody"></div>
 </div>
 
 <script>
@@ -144,7 +132,7 @@ description: 输入一个 hash 和一个容量，看它扰动前后落在几号�
       return;
     }
 
-    var h = Number(raw);                       // 当作 uint32 用
+    var h = Number(raw);
     var hSigned = h > 0x7fffffff ? h - 0x100000000 : h;
     var spread = (h ^ (h >>> 16)) >>> 0;
     var mask = cap - 1;
@@ -180,6 +168,95 @@ description: 输入一个 hash 和一个容量，看它扰动前后落在几号�
     });
   });
   render();
+
+  var questions = [
+    {
+      q: '第一次 put 之后，table 的容量和 threshold 各是多少？',
+      opts: ['16 / 12', '16 / 16', '12 / 16', '8 / 6'],
+      answer: 0,
+      why: '默认容量 16、负载因子 0.75，阈值 = 16 × 0.75 = 12。建表是懒加载的，第一次 put 才发生，<b>PutWalkthrough</b> 的第一行读数就是 table=16 thr=12。'
+    },
+    {
+      q: '一个桶里已经有 8 个节点，第 9 个元素 put 进来会怎样？',
+      opts: ['立刻转成红黑树', '只把表从 16 扩到 32，桶里还是链表', '抛 IllegalStateException', '先删掉最早插入的那个节点'],
+      answer: 1,
+      why: '<b>treeifyBin</b> 进门先看 <code>table.length &lt; MIN_TREEIFY_CAPACITY(64)</code>，不够就只 resize()。实测：第 9 个 16→32，第 10 个 32→64，第 11 个才变 TreeNode。'
+    },
+    {
+      q: '扩容到 32 之后，原来 1 号桶里的那条 <code>h1 → h33</code> 会变成什么样？',
+      opts: ['h33 → h1，顺序被反转', 'h1 → h33，相对顺序不变', '拆成两条链，每个桶各一个节点', '按 hash 大小重新排序'],
+      answer: 1,
+      why: '<b>resize</b> 里是尾插，且只看 <code>e.hash &amp; oldCap</code> 一位：1 和 33 这一位都是 0，都留在 1 号桶，相对顺序不变。倒序是 JDK 7 头插 <b>transfer</b> 的行为。'
+    },
+    {
+      q: '扰动函数 <code>h ^ (h >>> 16)</code> 到底在做什么？',
+      opts: ['把 hash 搅得更随机，降低碰撞概率', '把被 (n-1) 掩掉的高 16 位补到低位，让高位也参与落桶', '对 hash 做加密，防止哈希攻击', '把 64 位 hash 压成 32 位'],
+      answer: 1,
+      why: '源码注释原话：incorporate impact of the highest bits that would otherwise never be used in index calculations。容量 16 时只有低 4 位参与下标，剩下 28 位本来白扔。'
+    },
+    {
+      q: '树化的桶里只剩 6 个节点，再 remove 一个，这个桶会变成什么？',
+      opts: ['还是红黑树', '退回普通链表，阈值常量是 6', '整桶被清空', '重新树化一次'],
+      answer: 1,
+      why: '实测：剩 6 个时还是 TreeNode，删到 5 个就退回 Node。与 8 之间留一格，是为了避免卡在第 8 个节点上反复增删导致树化—退化来回抖。'
+    }
+  ];
+
+  var body = document.getElementById('quizBody');
+  var scoreEl = document.getElementById('score');
+  var answered = 0;
+  var correct = 0;
+  var keys = ['A', 'B', 'C', 'D'];
+
+  function build() {
+    body.innerHTML = '';
+    answered = 0;
+    correct = 0;
+    scoreEl.textContent = '答对 0 / ' + questions.length;
+
+    questions.forEach(function (item, qi) {
+      var wrap = document.createElement('div');
+      wrap.className = 'q';
+
+      var h3 = document.createElement('h3');
+      h3.innerHTML = '<span class="no">' + (qi + 1) + '.</span>' + item.q;
+      wrap.appendChild(h3);
+
+      var why = document.createElement('div');
+      why.className = 'why';
+      why.innerHTML = '<b>答案：' + keys[item.answer] + '</b>　' + item.why;
+
+      item.opts.forEach(function (text, oi) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt';
+        btn.innerHTML = '<span class="key">' + keys[oi] + '</span>' + text;
+        btn.addEventListener('click', function () {
+          if (wrap.dataset.done === '1') return;
+          wrap.dataset.done = '1';
+          var buttons = wrap.querySelectorAll('.opt');
+          Array.prototype.forEach.call(buttons, function (b) { b.disabled = true; });
+          if (oi === item.answer) {
+            btn.classList.add('ok');
+            correct++;
+          } else {
+            btn.classList.add('bad');
+            buttons[item.answer].classList.add('ok');
+          }
+          answered++;
+          why.classList.add('show');
+          scoreEl.textContent = '答对 ' + correct + ' / ' + questions.length +
+            (answered < questions.length ? '（还剩 ' + (questions.length - answered) + ' 题）' : '');
+        });
+        wrap.appendChild(btn);
+      });
+
+      wrap.appendChild(why);
+      body.appendChild(wrap);
+    });
+  }
+
+  document.getElementById('resetQuiz').addEventListener('click', build);
+  build();
 })();
 </script>
-
