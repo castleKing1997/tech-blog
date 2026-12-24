@@ -116,6 +116,21 @@ th { background: #f7f6f2; font-weight: 600; }
 
 hr { border: 0; border-top: 1px solid var(--line); margin: 2.4rem 0; }
 
+.tldr {
+  margin: 1.6rem 0 2rem;
+  padding: 1rem 1.15rem .6rem;
+  background: #f8f6f1;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  font-size: .92rem;
+  line-height: 1.75;
+}
+
+.tldr p:first-child { margin-top: 0; }
+
+.tldr table { margin: .8rem 0 .4rem; font-size: .86rem; }
+.tldr th { background: transparent; }
+
 .site-foot {
   max-width: 46rem;
   margin: 0 auto;
