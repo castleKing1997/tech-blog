@@ -282,6 +282,6 @@ remove size   table   bucket[1]    len
 | `ResizeOrder` | 一次扩容前后，链怎么拆、顺序怎么保；附 JDK 7 头插复现 |
 | `HashSpread` | 扰动前后，1000 个高位 key 的落桶分布 |
 
-完整一课的讲解、落桶演算器和自测卡在 [Java 面试课 · 第 1 课：把 HashMap 的 put 讲成一条线](https://castleking1997.github.io/java-enhancement/lessons/0001-hashmap-put-resize.html)。
+不想开 JDK 的话，[落桶演算器与自测卡]({{ '/demo/hashmap-bucket.html' | relative_url }})在浏览器里就能手算 hash → 桶号 → 扩容去向，附五张可以直接对答案的卡。
 
 **边界说明**：实测环境 Oracle JDK 1.8.0_171 / Windows；JDK 7 那部分是照 jdk7u 的 `HashMap#transfer` 源码复现的，没有在本机真跑一个 JDK 7，代码里对应方法叫 `jdk7Transfer`。
