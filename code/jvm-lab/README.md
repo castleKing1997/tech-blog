@@ -37,7 +37,7 @@ javac -encoding UTF-8 -d out JvmLab.java
 - `probe`：8,192 KB 全进 Eden（5,263 → 13,455），Old 0；`System.gc()` 后 Eden 2,631、Old 742，committed 全程不动。
 - `cycle`：两个互相引用的对象，弱引用双双被清空。
 - `minor`：Serial `DefNew` / Parallel `PSYoungGen` / CMS `ParNew` / G1 `GC pause (G1 Evacuation Pause) (young)`；Serial 的 Eden 固定 19,712 KB，Parallel 的 Eden 自适应 18,432 → 19,968 → 21,504 KB；CMS 自动追加 `-XX:MaxTenuringThreshold=6` 和 `-XX:+UseParNewGC`。
-- `promote`：老年代 6,152 → 12,304 → 18,456 → 24,608 → 30,772 KB；Survivor 里只有 856~1,008 KB，max 从 3,072 缩到 1,024；第 6 轮 `[Full GC (Ergonomics) [ParOldGen: 37746K->19165K(40960K)]`。
+- `promote`：老年代 6,152 → 12,304 → 18,456 → 24,608 → 30,760 KB；Survivor 里只有 872~1,080 KB，max 从 3,072 缩到 1,536；第 6 轮 `[Full GC (Ergonomics) [ParOldGen: 37802K->19164K(40960K)]`。加 `-Xloggc:logs/promote-gc.log -XX:+PrintGCDetails` 能看到每次晋升实际是 6,152 KB，是活对象 3,072 KB 的两倍。Parallel 会自适应调 Eden/Survivor，重跑一次这些数就变，对比时别混用两次的读数。
 - `bigobj`：2,048 KB 数组直接进 `Tenured Gen`，Eden 只多 394 KB。
 - `full`：Eden 6,594 → 368 KB，Old 0 → 5,862 KB。
 - 四种 OOM：28,672 KB / 第 3,993 层 / 第 4,673 个类 / 32,768 KB。
