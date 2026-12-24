@@ -123,4 +123,10 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 2.4rem 0; }
   border-top: 1px solid var(--line);
   color: var(--ink-soft);
   font-size: .8rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
 }
+
+.site-foot .feed { color: var(--ink-soft); }
+.site-foot .feed:hover { color: var(--ink); }
