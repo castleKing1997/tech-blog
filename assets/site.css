@@ -40,13 +40,7 @@ body {
 
 .tagline { color: var(--ink-soft); font-size: .85rem; }
 
-.nav {
-  font-size: .85rem;
-  color: var(--ink-soft);
-  border-bottom: 1px dashed rgba(0,0,0,.2);
-  padding-bottom: 1px;
-}
-.nav:hover { color: var(--accent); border-bottom-color: var(--accent); }
+.tools { margin-top: 2rem; font-size: .88rem; color: var(--ink-soft); }
 
 main {
   max-width: 46rem;
