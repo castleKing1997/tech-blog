@@ -17,3 +17,9 @@
 ## 配套代码
 
 - `code/hashmap-lab` — 树化阈值 64、扩容保序、扰动函数三组实测
+- `code/jvm-lab` — 内存分块、四种收集器日志、提前晋升、四种 OOM 各炸一遍
+
+## 演示页
+
+- `demo/hashmap-bucket` — 落桶演算器与自测题
+- `demo/jvm-board` — GC 日志 / OOM 报错读牌器与自测题
