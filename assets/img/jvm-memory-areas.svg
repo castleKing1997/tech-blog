@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 470" width="780" height="470" role="img" aria-label="JVM 五个运行时数据区：线程私有与线程共享">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" width="780" height="440" role="img" aria-label="JVM 五个运行时数据区：线程私有与线程共享">
   <style>
     .t { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1a1a1a; }
     .name { font-size: 16px; font-weight: 600; }
@@ -11,7 +11,7 @@
     .divider { stroke: #e5e5e5; stroke-width: 1; stroke-dasharray: 3 5; }
   </style>
 
-  <rect x="0" y="0" width="780" height="470" fill="#fffefb"/>
+  <rect x="0" y="0" width="780" height="440" fill="#fffefb"/>
 
   <!-- left column: per-thread -->
   <text class="t head" x="24" y="34">每个线程一份（线程私有）</text>
@@ -23,8 +23,8 @@
 
   <rect class="box" x="24" y="128" width="250" height="88" rx="3"/>
   <text class="t name" x="40" y="158">虚拟机栈</text>
-  <text class="t sub" x="40" y="178">栈帧：局部变量表、操作数栈</text>
-  <text class="t tag" x="258" y="178" text-anchor="end">StackOverflowError</text>
+  <text class="t tag" x="258" y="158" text-anchor="end">StackOverflowError</text>
+  <text class="t sub" x="40" y="180">栈帧：局部变量表、操作数栈</text>
   <text class="t sub" x="40" y="200">大小由 -Xss 决定</text>
 
   <rect class="box" x="24" y="228" width="250" height="80" rx="3"/>
@@ -53,7 +53,7 @@
 
   <rect class="box" x="646" y="112" width="88" height="58" rx="3"/>
   <text class="t name" x="660" y="136" font-size="14">Survivor</text>
-  <text class="t sub" x="660" y="156">留一块当备胎</text>
+  <text class="t sub" x="660" y="156">留空备用</text>
 
   <text class="t sub" x="348" y="192">老年代</text>
   <rect class="box" x="348" y="200" width="386" height="36" rx="3"/>
