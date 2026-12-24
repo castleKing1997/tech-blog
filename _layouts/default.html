@@ -8,7 +8,6 @@ layout: null
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
 <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
-{% feed_meta %}
 </head>
 <body>
 <header class="site-head">
@@ -20,7 +19,6 @@ layout: null
 </main>
 <footer class="site-foot">
   <span>{{ site.url }}{{ site.baseurl }}</span>
-  <a class="feed" href="{{ '/feed.xml' | relative_url }}">RSS 订阅</a>
 </footer>
 </body>
 </html>
