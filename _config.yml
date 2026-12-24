@@ -1,0 +1,17 @@
+title: 技术博客
+description: 把机器拆开，看它到底怎么转
+lang: zh-CN
+url: "https://castleking1997.github.io"
+baseurl: "/tech-blog"
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+
+permalink: /:year/:month/:day/:title/
+
+exclude:
+  - AGENTS.md
+  - docs
+  - code/hashmap-lab/build
