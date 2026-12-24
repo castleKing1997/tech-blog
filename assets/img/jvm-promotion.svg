@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360" role="img" aria-label="一个对象的晋升路径：Eden 到 Survivor 到老年代，以及直接晋升的近路">
+  <style>
+    .t { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1a1a1a; }
+    .name { font-size: 16px; font-weight: 600; }
+    .sub { font-size: 12.5px; fill: #555; }
+    .lab { font-size: 12.5px; fill: #555; }
+    .warn { font-size: 13px; fill: #b3261e; }
+    .box { fill: #ffffff; stroke: #555; stroke-width: 1.2; }
+    .edge { stroke: #555; stroke-width: 1.2; fill: none; }
+    .dash { stroke: #555; stroke-width: 1.2; fill: none; stroke-dasharray: 5 4; }
+    .bad { fill: #ffffff; stroke: #b3261e; stroke-width: 1.2; }
+  </style>
+
+  <rect x="0" y="0" width="800" height="360" fill="#fffefb"/>
+
+  <!-- boxes -->
+  <rect class="box" x="24" y="146" width="150" height="70" rx="3"/>
+  <text class="t name" x="42" y="176">Eden</text>
+  <text class="t sub" x="42" y="196">new 出来的对象</text>
+
+  <rect class="box" x="214" y="146" width="150" height="70" rx="3"/>
+  <text class="t name" x="232" y="176">Survivor</text>
+  <text class="t sub" x="232" y="196">活一次，年龄 +1</text>
+
+  <rect class="box" x="404" y="146" width="150" height="70" rx="3"/>
+  <text class="t name" x="422" y="176">老年代</text>
+  <text class="t sub" x="422" y="196">熬得久、体量大</text>
+
+  <rect class="box" x="594" y="146" width="180" height="70" rx="3"/>
+  <text class="t name" x="612" y="176">Full GC</text>
+  <text class="t sub" x="612" y="196">整堆扫，最贵的一次</text>
+
+  <!-- main arrows -->
+  <line class="edge" x1="174" y1="181" x2="206" y2="181" marker-end="url(#arr)"/>
+  <text class="t lab" x="190" y="138" text-anchor="middle">Minor GC</text>
+
+  <line class="edge" x1="364" y1="181" x2="396" y2="181" marker-end="url(#arr)"/>
+  <text class="t lab" x="380" y="138" text-anchor="middle">年龄到 15</text>
+
+  <line class="edge" x1="554" y1="181" x2="586" y2="181" marker-end="url(#arr)"/>
+  <text class="t lab" x="570" y="138" text-anchor="middle">压不住</text>
+
+  <!-- shortcut: Eden to Old -->
+  <path class="dash" d="M 99 216 V 286 H 479 V 216" marker-end="url(#arrd)"/>
+  <text class="t lab" x="289" y="308" text-anchor="middle">Survivor 装不下：直接晋升（大对象、提前晋升）</text>
+
+  <!-- full gc to oom -->
+  <line class="edge" x1="684" y1="216" x2="684" y2="268" marker-end="url(#arr)"/>
+  <text class="t warn" x="696" y="248">还腾不出</text>
+
+  <rect class="bad" x="594" y="276" width="180" height="58" rx="3"/>
+  <text class="t warn" x="612" y="300">抛 OOM</text>
+  <text class="t sub" x="612" y="320">报哪句话看是哪个区域</text>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arrd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+  </defs>
+</svg>

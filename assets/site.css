@@ -109,6 +109,17 @@ th { background: #f7f6f2; font-weight: 600; }
 
 .meta { color: var(--ink-soft); font-size: .85rem; margin-bottom: 1.6rem; }
 
+figure { margin: 1.6rem 0; }
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff;
+}
+figcaption { color: var(--ink-soft); font-size: .82rem; margin-top: .55rem; text-align: center; }
+
 .post-list { list-style: none; padding: 0; }
 .post-list li { padding: .9rem 0; border-bottom: 1px solid var(--line); }
 .post-list .date { color: var(--ink-soft); font-size: .82rem; margin-right: .6rem; font-variant-numeric: tabular-nums; }

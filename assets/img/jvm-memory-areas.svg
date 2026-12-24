@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 470" width="780" height="470" role="img" aria-label="JVM 五个运行时数据区：线程私有与线程共享">
+  <style>
+    .t { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1a1a1a; }
+    .name { font-size: 16px; font-weight: 600; }
+    .sub { font-size: 12.5px; fill: #555; }
+    .tag { font-size: 12px; fill: #b3261e; }
+    .head { font-size: 13px; fill: #555; letter-spacing: .04em; }
+    .box { fill: #ffffff; stroke: #555; stroke-width: 1.2; }
+    .faint { fill: #f6f5f2; stroke: #555; stroke-width: 1.2; }
+    .dash { fill: #ffffff; stroke: #555; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .divider { stroke: #e5e5e5; stroke-width: 1; stroke-dasharray: 3 5; }
+  </style>
+
+  <rect x="0" y="0" width="780" height="470" fill="#fffefb"/>
+
+  <!-- left column: per-thread -->
+  <text class="t head" x="24" y="34">每个线程一份（线程私有）</text>
+
+  <rect class="box" x="24" y="50" width="250" height="66" rx="3"/>
+  <text class="t name" x="40" y="80">程序计数器</text>
+  <text class="t sub" x="40" y="100">当前执行到哪条字节码</text>
+  <text class="t tag" x="258" y="80" text-anchor="end">不会 OOM</text>
+
+  <rect class="box" x="24" y="128" width="250" height="88" rx="3"/>
+  <text class="t name" x="40" y="158">虚拟机栈</text>
+  <text class="t sub" x="40" y="178">栈帧：局部变量表、操作数栈</text>
+  <text class="t tag" x="258" y="178" text-anchor="end">StackOverflowError</text>
+  <text class="t sub" x="40" y="200">大小由 -Xss 决定</text>
+
+  <rect class="box" x="24" y="228" width="250" height="80" rx="3"/>
+  <text class="t name" x="40" y="258">本地方法栈</text>
+  <text class="t sub" x="40" y="278">native 方法的栈</text>
+  <text class="t sub" x="40" y="296">HotSpot 里与虚拟机栈合并</text>
+
+  <line class="divider" x1="300" y1="24" x2="300" y2="440"/>
+
+  <!-- right column: shared -->
+  <text class="t head" x="330" y="34">所有线程共用（线程共享）</text>
+
+  <!-- heap -->
+  <rect class="faint" x="330" y="50" width="424" height="200" rx="3"/>
+  <text class="t name" x="348" y="78">堆</text>
+  <text class="t tag" x="736" y="78" text-anchor="end">Java heap space</text>
+
+  <text class="t sub" x="348" y="102">新生代</text>
+  <rect class="box" x="348" y="112" width="188" height="58" rx="3"/>
+  <text class="t name" x="366" y="138" font-size="15">Eden</text>
+  <text class="t sub" x="366" y="158">对象都从这儿出生</text>
+
+  <rect class="box" x="548" y="112" width="88" height="58" rx="3"/>
+  <text class="t name" x="562" y="136" font-size="14">Survivor</text>
+  <text class="t sub" x="562" y="156">from / to</text>
+
+  <rect class="box" x="646" y="112" width="88" height="58" rx="3"/>
+  <text class="t name" x="660" y="136" font-size="14">Survivor</text>
+  <text class="t sub" x="660" y="156">留一块当备胎</text>
+
+  <text class="t sub" x="348" y="192">老年代</text>
+  <rect class="box" x="348" y="200" width="386" height="36" rx="3"/>
+  <text class="t sub" x="364" y="223">熬过若干轮回收的对象</text>
+
+  <!-- metaspace -->
+  <rect class="box" x="330" y="266" width="424" height="70" rx="3"/>
+  <text class="t name" x="348" y="294">方法区 / 元空间</text>
+  <text class="t sub" x="348" y="314">类元数据、常量、静态变量</text>
+  <text class="t tag" x="736" y="294" text-anchor="end">Metaspace</text>
+
+  <!-- direct memory -->
+  <rect class="dash" x="330" y="352" width="424" height="70" rx="3"/>
+  <text class="t name" x="348" y="380">直接内存（规范之外）</text>
+  <text class="t sub" x="348" y="400">NIO / Netty 的堆外缓冲</text>
+  <text class="t tag" x="736" y="380" text-anchor="end">Direct buffer memory</text>
+</svg>

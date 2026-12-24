@@ -102,6 +102,11 @@ collectors reported by the JVM:
 | 方法区 / 元空间 | 共享 | 类元数据、常量、静态变量 | `Metaspace` | `-XX:MaxMetaspaceSize` |
 | 直接内存 | 规范之外 | NIO / Netty 的堆外缓冲 | `Direct buffer memory` | `-XX:MaxDirectMemorySize` |
 
+<figure>
+  <img src="{{ '/assets/img/jvm-memory-areas.svg' | relative_url }}" alt="JVM 五个运行时数据区：左边每个线程一份，右边全进程共用，并标注各自的报错与参数">
+  <figcaption>左边三块跟着线程走，右边三块全进程共用；红色小字是这块满了会报什么错。</figcaption>
+</figure>
+
 这张表每一行都要记两样东西：**满了报什么错**、**谁管它的大小**。
 
 这两样对上，报错信息在你眼里就不是噪音了，是一句话告诉你「我这儿满了，去调这个参数」。
@@ -328,6 +333,11 @@ java -Xmx64m -Xmn24m -cp out JvmLab promote
 上限越小，下一轮越装不住；越装不住，越容易直接晋升；老年代顶得越快。
 
 恶性循环。这就是「过早晋升」。
+
+<figure>
+  <img src="{{ '/assets/img/jvm-promotion.svg' | relative_url }}" alt="对象晋升路径：Eden 经 Minor GC 进 Survivor，年龄到 15 或 Survivor 装不下时进老年代，压不住触发 Full GC">
+  <figcaption>实线是走 Survivor 的正路，虚线是装不下时绕过去的近路，两条都通向老年代。</figcaption>
+</figure>
 
 然后是这一节的高潮。第 6 轮里，老年代到 37,802 KB 的时候，来了一次整堆回收：
 
