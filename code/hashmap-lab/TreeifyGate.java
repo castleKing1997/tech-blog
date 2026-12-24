@@ -44,6 +44,19 @@ public class TreeifyGate {
 
         System.out.println();
         System.out.println("thresholds: TREEIFY_THRESHOLD=8, UNTREEIFY_THRESHOLD=6, MIN_TREEIFY_CAPACITY=64");
+
+        System.out.println();
+        System.out.println("== 反向：树化之后再 remove，什么时候退回链表 ==");
+        System.out.printf("%-6s %-6s %-7s %-12s %-8s%n", "remove", "size", "table", "bucket[1]", "len");
+        for (int i = 12; i >= 1; i--) {
+            map.remove(new Key(i));
+            Object[] tab = table(map);
+            Object head = tab[1];
+            int len = 0;
+            for (Object n = head; n != null; n = next(n)) len++;
+            String cls = head == null ? "-" : head.getClass().getSimpleName();
+            System.out.printf("%-6d %-6d %-7d %-12s %-8d%n", i, map.size(), tab.length, cls, len);
+        }
     }
 
     static Object next(Object node) throws Exception {
