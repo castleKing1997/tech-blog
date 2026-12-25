@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 486" width="860" height="486" role="img" aria-label="从 .class 到一个可用对象的流程：加载、链接、初始化各只做一次，分配、装配、使用每个对象都做一遍，逃逸分析生效时分配与装配整段被删掉">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555"/>
+    </marker>
+    <marker id="arh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b3261e"/>
+    </marker>
+  </defs>
+  <style>
+    .t { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1a1a1a; }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #1a1a1a; }
+    .name { font-size: 14px; font-weight: 600; }
+    .step { font-size: 15px; font-weight: 600; }
+    .sub { font-size: 11.5px; fill: #555; }
+    .lab { font-size: 11.5px; fill: #555; }
+    .hot { font-size: 11.5px; fill: #b3261e; }
+    .box { fill: #ffffff; stroke: #555; stroke-width: 1.2; }
+    .boxc { fill: #f7f6f2; stroke: #555; stroke-width: 1.2; }
+    .ghost { fill: #fdf8f6; stroke: #b3261e; stroke-width: 1.1; stroke-dasharray: 5 4; }
+    .edge { stroke: #555; stroke-width: 1.3; fill: none; }
+  </style>
+
+  <rect x="0" y="0" width="860" height="486" fill="#fffefb"/>
+
+  <!-- 类这一侧 -->
+  <text class="t name" x="56" y="42">类这一侧</text>
+  <text class="t lab" x="132" y="42">一次运行里只做一次</text>
+
+  <rect class="box" x="56" y="58" width="212" height="88" rx="3"/>
+  <text class="t step" x="72" y="84">加载</text>
+  <text class="t mono sub" x="72" y="104">loadClass → findClass</text>
+  <text class="t lab" x="72" y="126">读 .class 字节，定义出类</text>
+  <text class="t lab" x="72" y="140">身份 = 名字 + 加载器</text>
+
+  <line class="edge" x1="268" y1="102" x2="300" y2="102" marker-end="url(#ar)"/>
+
+  <rect class="box" x="300" y="58" width="228" height="88" rx="3"/>
+  <text class="t step" x="316" y="84">链接</text>
+  <text class="t mono sub" x="316" y="104">验证 · 准备 · 解析</text>
+  <text class="t lab" x="316" y="126">静态字段先给零值</text>
+  <text class="t lab" x="316" y="140">算好实例大小与字段偏移</text>
+
+  <line class="edge" x1="528" y1="102" x2="560" y2="102" marker-end="url(#ar)"/>
+
+  <rect class="box" x="560" y="58" width="212" height="88" rx="3"/>
+  <text class="t step" x="576" y="84">初始化</text>
+  <text class="t mono sub" x="576" y="104">&lt;clinit&gt;</text>
+  <text class="t lab" x="576" y="126">父类先，再子类</text>
+  <text class="t lab" x="576" y="140">静态字段与静态块按源码顺序</text>
+
+  <text class="t lab" x="780" y="104">← 只跑一次</text>
+
+  <!-- 分隔 -->
+  <line x1="56" y1="176" x2="804" y2="176" stroke="#ddd" stroke-width="1"/>
+  <text class="t hot" x="56" y="200">第一次 new 才触发上面三步；之后每次 new 都从这里往下</text>
+  <line class="edge" x1="666" y1="208" x2="666" y2="236" marker-end="url(#ar)"/>
+
+  <!-- 对象这一侧 -->
+  <text class="t name" x="56" y="232">对象这一侧</text>
+  <text class="t lab" x="132" y="232">每个对象跑一遍</text>
+
+  <rect class="box" x="56" y="248" width="212" height="88" rx="3"/>
+  <text class="t step" x="72" y="272">分配</text>
+  <text class="t mono sub" x="72" y="292">new</text>
+  <text class="t lab" x="72" y="314">TLAB 里挪指针，拿一块内存</text>
+  <text class="t lab" x="72" y="328">头写 Mark Word + 类指针</text>
+
+  <line class="edge" x1="268" y1="292" x2="300" y2="292" marker-end="url(#ar)"/>
+
+  <rect class="box" x="300" y="248" width="228" height="88" rx="3"/>
+  <text class="t step" x="316" y="272">装配</text>
+  <text class="t mono sub" x="316" y="292">invokespecial &lt;init&gt;</text>
+  <text class="t lab" x="316" y="314">父类构造器 → 字段初始化器</text>
+  <text class="t lab" x="316" y="328">→ 构造器体</text>
+
+  <line class="edge" x1="528" y1="292" x2="560" y2="292" marker-end="url(#ar)"/>
+
+  <rect class="box" x="560" y="248" width="212" height="88" rx="3"/>
+  <text class="t step" x="576" y="272">使用</text>
+  <text class="t mono sub" x="576" y="292">getfield / putfield</text>
+  <text class="t lab" x="576" y="314">按偏移读写字段</text>
+  <text class="t lab" x="576" y="328">类指针用来找回元数据</text>
+
+  <text class="t lab" x="780" y="278">← 字段全零</text>
+
+  <!-- 逃逸分析 -->
+  <line class="edge" x1="166" y1="336" x2="166" y2="374" stroke="#b3261e" marker-end="url(#arh)"/>
+  <rect class="ghost" x="56" y="374" width="716" height="88" rx="3"/>
+  <text class="t step" x="72" y="396" fill="#b3261e">逃逸分析生效时，这一段不存在</text>
+  <text class="t lab" x="72" y="426">方法够热、对象没跑出方法：new、&lt;init&gt;、putfield 三条指令一起消失，</text>
+  <text class="t lab" x="72" y="446">字段被拆成栈帧里的局部变量（标量替换）。两千万次 new、零次 GC 就是这么来的。</text>
+</svg>

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 520" width="860" height="520" role="img" aria-label="三种对象的字节布局：BoolThenLong 24 字节、TwoLongs 32 字节且 12 到 16 空着、int 数组 56 字节且头部含 4 字节 length">
+  <style>
+    .t { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1a1a1a; }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; fill: #1a1a1a; }
+    .name { font-size: 13px; font-weight: 600; }
+    .sub { font-size: 11.5px; fill: #666; }
+    .lab { font-size: 11.5px; fill: #444; }
+    .num { font-size: 10.5px; fill: #777; font-family: "SFMono-Regular", Consolas, monospace; }
+    .hot { font-size: 11.5px; fill: #b3261e; }
+    .seg { stroke: #555; stroke-width: 1.1; }
+    .mark { fill: #efece4; }
+    .klass { fill: #e6ecf2; }
+    .field { fill: #ffffff; }
+    .pad { fill: #f6f2ea; stroke-dasharray: 3 3; }
+  </style>
+
+  <rect x="0" y="0" width="860" height="520" fill="#fffefb"/>
+
+  <!-- ===== row A ===== -->
+  <text class="t name" x="24" y="66">BoolThenLong</text>
+  <text class="t mono sub" x="24" y="84">{boolean b; long l;}</text>
+  <text class="t mono sub" x="24" y="102">24 字节</text>
+
+  <text class="t lab" x="170" y="58">Mark Word</text>
+  <text class="t lab" x="336" y="58">类指针</text>
+  <text class="t lab" x="404" y="58">b</text>
+  <text class="t lab" x="438" y="58">对齐 3</text>
+  <text class="t lab" x="500" y="58">l</text>
+
+  <rect class="seg mark"  x="170" y="66" width="160" height="46"/>
+  <rect class="seg klass" x="330" y="66" width="80"  height="46"/>
+  <rect class="seg field" x="410" y="66" width="20"  height="46"/>
+  <rect class="seg pad"   x="430" y="66" width="60"  height="46"/>
+  <rect class="seg field" x="490" y="66" width="160" height="46"/>
+
+  <text class="t mono num" x="170" y="130">0</text>
+  <text class="t mono num" x="322" y="130">8</text>
+  <text class="t mono num" x="400" y="130">12</text>
+  <text class="t mono num" x="482" y="130">16</text>
+  <text class="t mono num" x="640" y="130">24</text>
+  <line x1="170" y1="120" x2="650" y2="120" stroke="#bbb" stroke-width="1"/>
+
+  <text class="t lab" x="668" y="90">b 落在 12，13–15 补 3 字节</text>
+
+  <!-- ===== row B ===== -->
+  <text class="t name" x="24" y="196">TwoLongs</text>
+  <text class="t mono sub" x="24" y="214">{long a; long b;}</text>
+  <text class="t mono sub" x="24" y="232">32 字节</text>
+
+  <text class="t lab" x="170" y="188">Mark Word</text>
+  <text class="t lab" x="336" y="188">类指针</text>
+  <text class="hot" x="412" y="188">白丢 4</text>
+  <text class="t lab" x="500" y="188">a</text>
+  <text class="t lab" x="660" y="188">b</text>
+
+  <rect class="seg mark"  x="170" y="196" width="160" height="46"/>
+  <rect class="seg klass" x="330" y="196" width="80"  height="46"/>
+  <rect class="seg pad"   x="410" y="196" width="80"  height="46"/>
+  <rect class="seg field" x="490" y="196" width="160" height="46"/>
+  <rect class="seg field" x="650" y="196" width="160" height="46"/>
+
+  <text class="t mono num" x="170" y="260">0</text>
+  <text class="t mono num" x="322" y="260">8</text>
+  <text class="t mono num" x="400" y="260">12</text>
+  <text class="t mono num" x="482" y="260">16</text>
+  <text class="t mono num" x="640" y="260">24</text>
+  <text class="t mono num" x="800" y="260">32</text>
+  <line x1="170" y1="250" x2="810" y2="250" stroke="#bbb" stroke-width="1"/>
+
+  <text class="t lab" x="24" y="284">没有 1/2/4 字节的字段可填，12→16 就空着；a、b 各 8 字节</text>
+
+  <!-- ===== row C ===== -->
+  <text class="t name" x="24" y="352">int[10]</text>
+  <text class="t mono sub" x="24" y="370">10 个 int</text>
+  <text class="t mono sub" x="24" y="388">56 字节</text>
+
+  <text class="t lab" x="170" y="344">Mark Word</text>
+  <text class="t lab" x="336" y="344">类指针</text>
+  <text class="t lab" x="412" y="344">length = 10</text>
+  <text class="t lab" x="600" y="344">10 个 int · 40 字节</text>
+
+  <rect class="seg mark"  x="170" y="352" width="160" height="46"/>
+  <rect class="seg klass" x="330" y="352" width="80"  height="46"/>
+  <rect class="seg klass" x="410" y="352" width="80"  height="46"/>
+  <rect class="seg field" x="490" y="352" width="300" height="46"/>
+
+  <text class="t mono num" x="170" y="416">0</text>
+  <text class="t mono num" x="322" y="416">8</text>
+  <text class="t mono num" x="400" y="416">12</text>
+  <text class="t mono num" x="482" y="416">16</text>
+  <text class="t mono num" x="772" y="416">56</text>
+  <line x1="170" y1="406" x2="790" y2="406" stroke="#bbb" stroke-width="1"/>
+
+  <text class="t lab" x="24" y="446">数组头比普通对象多一格 4 字节 length；元素从 16 开始</text>
+
+  <!-- 图例 -->
+  <rect class="seg mark"  x="170" y="478" width="18" height="14"/>
+  <text class="t lab" x="194" y="489">Mark Word 8 字节</text>
+  <rect class="seg klass" x="330" y="478" width="18" height="14"/>
+  <text class="t lab" x="354" y="489">类指针 4 字节（压缩）</text>
+  <rect class="seg pad"   x="520" y="478" width="18" height="14"/>
+  <text class="t lab" x="544" y="489">对齐补位</text>
+  <rect class="seg field" x="650" y="478" width="18" height="14"/>
+  <text class="t lab" x="674" y="489">字段</text>
+</svg>
