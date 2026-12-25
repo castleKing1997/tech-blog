@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="580" viewBox="0 0 900 580" font-family="-apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif">
+  <style>
+    .bg { fill: #fffefb; }
+    .t { fill: #1a1a1a; font-size: 17px; }
+    .mono { font-family: "JetBrains Mono", Consolas, monospace; }
+    .lab { fill: #555; font-size: 12.5px; }
+    .sub { fill: #8a8a8a; font-size: 11.5px; }
+    .accent { fill: #b3261e; }
+    .box { fill: #fff; stroke: #d8d5cc; stroke-width: 1; }
+    .num { fill: #b3261e; font-size: 13px; font-weight: 700; }
+    .core { fill: #2f7a52; }
+    .grow { fill: #2b5aa8; }
+    .queuec { fill: #a3832f; }
+    .rej { fill: #b3261e; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="900" height="580"/>
+
+  <text class="t" x="34" y="38">一次 execute() 走过的四道判断</text>
+  <text class="sub" x="34" y="58">core = 2　max = 8　队列容量 = 3　提交 12 个堵住不结束的任务</text>
+
+  <!-- 判断一 -->
+  <rect class="box" x="34" y="76" width="392" height="80" rx="3"/>
+  <text class="num mono" x="50" y="100">1</text>
+  <text class="lab mono" x="70" y="100">workerCount &lt; corePoolSize ?</text>
+  <text class="sub" x="50" y="124">成立 → addWorker(task, <tspan class="mono">core = true</tspan>)，任务直接交给新线程</text>
+  <text class="sub" x="50" y="144">天花板是 corePoolSize：加到 2 就停。  #1 #2 走这里</text>
+
+  <path d="M230 156 L230 176" stroke="#c9c5bb" stroke-width="1.2"/>
+  <path d="M224 170 L230 177 L236 170" fill="none" stroke="#c9c5bb" stroke-width="1.2"/>
+  <text class="sub" x="240" y="172">否</text>
+
+  <!-- 判断二 -->
+  <rect class="box" x="34" y="182" width="392" height="80" rx="3"/>
+  <text class="num mono" x="50" y="206">2</text>
+  <text class="lab mono" x="70" y="206">workQueue.offer(task) ?</text>
+  <text class="sub" x="50" y="230">成功 → 进队列排队，再复查一次状态与线程数</text>
+  <text class="sub" x="50" y="250">队列 3 个位置： #3 #4 #5 走这里，poolSize 卡在 2</text>
+
+  <path d="M230 262 L230 282" stroke="#c9c5bb" stroke-width="1.2"/>
+  <path d="M224 276 L230 283 L236 276" fill="none" stroke="#c9c5bb" stroke-width="1.2"/>
+  <text class="sub" x="240" y="278">offer 返回 false（队列满）</text>
+
+  <!-- 判断三 -->
+  <rect class="box" x="34" y="288" width="392" height="80" rx="3"/>
+  <text class="num mono" x="50" y="312">3</text>
+  <text class="lab mono" x="70" y="312">addWorker(task, core = false) ?</text>
+  <text class="sub" x="50" y="336">天花板换成 maximumPoolSize：还能加到 8</text>
+  <text class="sub" x="50" y="356">#6 到 #11 走这里，一次一个，poolSize 3 → 8</text>
+
+  <path d="M230 368 L230 388" stroke="#c9c5bb" stroke-width="1.2"/>
+  <path d="M224 382 L230 389 L236 382" fill="none" stroke="#c9c5bb" stroke-width="1.2"/>
+  <text class="sub" x="240" y="384">也失败</text>
+
+  <!-- 判断四 -->
+  <rect x="34" y="394" width="392" height="62" rx="3" fill="#fdf3f2" stroke="#e8b7b1" stroke-width="1"/>
+  <text class="num mono" x="50" y="418">4</text>
+  <text class="lab mono" x="70" y="418">reject(task)</text>
+  <text class="sub" x="50" y="440">线程 8 个满、队列 3 个满，第 #12 个落在这里</text>
+
+  <!-- 任务分布 -->
+  <text class="t" x="486" y="100" font-size="14">12 个任务最后落在哪</text>
+
+  <!-- row 1 -->
+  <rect class="core"  x="486" y="118" width="60" height="42" rx="3"/><text x="516" y="144" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#1</text>
+  <rect class="core"  x="550" y="118" width="60" height="42" rx="3"/><text x="580" y="144" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#2</text>
+  <rect class="queuec" x="614" y="118" width="60" height="42" rx="3"/><text x="644" y="144" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#3</text>
+  <rect class="queuec" x="678" y="118" width="60" height="42" rx="3"/><text x="708" y="144" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#4</text>
+  <rect class="queuec" x="742" y="118" width="60" height="42" rx="3"/><text x="772" y="144" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#5</text>
+  <rect class="grow"   x="806" y="118" width="60" height="42" rx="3"/><text x="836" y="144" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#6</text>
+
+  <!-- row 2 -->
+  <rect class="grow" x="486" y="170" width="60" height="42" rx="3"/><text x="516" y="196" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#7</text>
+  <rect class="grow" x="550" y="170" width="60" height="42" rx="3"/><text x="580" y="196" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#8</text>
+  <rect class="grow" x="614" y="170" width="60" height="42" rx="3"/><text x="644" y="196" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#9</text>
+  <rect class="grow" x="678" y="170" width="60" height="42" rx="3"/><text x="708" y="196" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#10</text>
+  <rect class="grow" x="742" y="170" width="60" height="42" rx="3"/><text x="772" y="196" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#11</text>
+  <rect class="rej"  x="806" y="170" width="60" height="42" rx="3"/><text x="836" y="196" fill="#fff" font-size="13" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#12</text>
+
+  <!-- legend -->
+  <rect class="core"   x="486" y="230" width="12" height="12" rx="2"/><text class="sub" x="504" y="241">开核心线程 2</text>
+  <rect class="grow"   x="606" y="230" width="12" height="12" rx="2"/><text class="sub" x="624" y="241">队列满后扩容 6</text>
+  <rect class="queuec" x="486" y="254" width="12" height="12" rx="2"/><text class="sub" x="504" y="265">进队列排队 3</text>
+  <rect class="rej"    x="606" y="254" width="12" height="12" rx="2"/><text class="sub" x="624" y="265">拒绝 1</text>
+
+  <line x1="486" y1="292" x2="866" y2="292" stroke="#e5e5e5" stroke-width="1"/>
+
+  <text class="lab" x="486" y="316">容量账：</text>
+  <text class="mono" x="486" y="340" fill="#1a1a1a" font-size="14">核心 2 + 队列 3 + 扩容 6 = 11</text>
+  <text class="sub" x="486" y="362">第 12 个同时撞上「队列满」和「线程 8 个满」</text>
+  <text class="sub" x="486" y="380">两个上限一起顶住，才会落到 reject()</text>
+
+  <text class="lab" x="486" y="408">关键一句：</text>
+  <text class="sub" x="486" y="430">加人的触发条件不是「线程忙」，</text>
+  <text class="sub" x="486" y="448">是「队列 offer 失败」。</text>
+
+  <text class="sub" x="486" y="480">实测：end poolSize=8　largest=8　taskCount=11</text>
+
+  <!-- 底部说明 -->
+  <line x1="34" y1="492" x2="866" y2="492" stroke="#e5e5e5" stroke-width="1"/>
+  <text class="sub" x="34" y="516">读数：JDK 1.8.0_171 / Windows / 12 个逻辑核；ThreadPoolExecutor.execute() 第 1342 行，addWorker 第 901 行</text>
+  <text class="sub" x="34" y="536">判断顺序固定，不能跳过：核心满 → 排队 → 扩容 → 拒绝。哪一步返回 false，才轮到下一步。</text>
+</svg>

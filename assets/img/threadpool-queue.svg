@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="-apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif">
+  <style>
+    .bg { fill: #fffefb; }
+    .t { fill: #1a1a1a; font-size: 17px; }
+    .mono { font-family: "JetBrains Mono", Consolas, monospace; }
+    .lab { fill: #444; font-size: 12.5px; }
+    .sub { fill: #8a8a8a; font-size: 11.5px; }
+    .core { fill: #2f7a52; }
+    .grow { fill: #2b5aa8; }
+    .queuec { fill: #a3832f; }
+    .rej { fill: #b3261e; }
+    .box { fill: #fff; stroke: #ebe8e0; stroke-width: 1; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="900" height="470"/>
+
+  <text class="t" x="34" y="38">只换队列：同样 12 个任务，线程数从 2 到 8 到 2</text>
+  <text class="sub" x="34" y="58">core = 2，max = 8，任务都堵住不结束。三行的差别只有队列类型。</text>
+
+  <!-- A -->
+  <text class="lab mono" x="34" y="100">ArrayBlockingQueue(3)</text>
+  <text class="sub" x="34" y="118">有界，3 个位置</text>
+  <rect class="core"   x="196" y="84" width="34" height="26" rx="2"/><text x="213" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#1</text>
+  <rect class="core"   x="234" y="84" width="34" height="26" rx="2"/><text x="251" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#2</text>
+  <rect class="queuec" x="272" y="84" width="34" height="26" rx="2"/><text x="289" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#3</text>
+  <rect class="queuec" x="310" y="84" width="34" height="26" rx="2"/><text x="327" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#4</text>
+  <rect class="queuec" x="348" y="84" width="34" height="26" rx="2"/><text x="365" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#5</text>
+  <rect class="grow"   x="386" y="84" width="34" height="26" rx="2"/><text x="403" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#6</text>
+  <rect class="grow"   x="424" y="84" width="34" height="26" rx="2"/><text x="441" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#7</text>
+  <rect class="grow"   x="462" y="84" width="34" height="26" rx="2"/><text x="479" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#8</text>
+  <rect class="grow"   x="500" y="84" width="34" height="26" rx="2"/><text x="517" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#9</text>
+  <rect class="grow"   x="538" y="84" width="34" height="26" rx="2"/><text x="555" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#10</text>
+  <rect class="grow"   x="576" y="84" width="34" height="26" rx="2"/><text x="593" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#11</text>
+  <rect class="rej"    x="614" y="84" width="34" height="26" rx="2"/><text x="631" y="102" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#12</text>
+  <text class="mono" x="668" y="94" fill="#1a1a1a" font-size="12">接 11 拒 1</text>
+  <text class="mono" x="668" y="110" fill="#2b5aa8" font-size="12">largest 8</text>
+
+  <!-- B -->
+  <text class="lab mono" x="34" y="164">SynchronousQueue</text>
+  <text class="sub" x="34" y="182">容量 0，offer 只在有线程</text>
+  <text class="sub" x="34" y="198">正好伸手接时才成功</text>
+  <rect class="core" x="196" y="148" width="34" height="26" rx="2"/><text x="213" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#1</text>
+  <rect class="core" x="234" y="148" width="34" height="26" rx="2"/><text x="251" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#2</text>
+  <rect class="grow" x="272" y="148" width="34" height="26" rx="2"/><text x="289" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#3</text>
+  <rect class="grow" x="310" y="148" width="34" height="26" rx="2"/><text x="327" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#4</text>
+  <rect class="grow" x="348" y="148" width="34" height="26" rx="2"/><text x="365" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#5</text>
+  <rect class="grow" x="386" y="148" width="34" height="26" rx="2"/><text x="403" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#6</text>
+  <rect class="grow" x="424" y="148" width="34" height="26" rx="2"/><text x="441" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#7</text>
+  <rect class="grow" x="462" y="148" width="34" height="26" rx="2"/><text x="479" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#8</text>
+  <rect class="rej"  x="500" y="148" width="34" height="26" rx="2"/><text x="517" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#9</text>
+  <rect class="rej"  x="538" y="148" width="34" height="26" rx="2"/><text x="555" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#10</text>
+  <rect class="rej"  x="576" y="148" width="34" height="26" rx="2"/><text x="593" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#11</text>
+  <rect class="rej"  x="614" y="148" width="34" height="26" rx="2"/><text x="631" y="166" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#12</text>
+  <text class="mono" x="668" y="158" fill="#1a1a1a" font-size="12">接 8 拒 4</text>
+  <text class="mono" x="668" y="174" fill="#2b5aa8" font-size="12">largest 8</text>
+
+  <!-- C -->
+  <text class="lab mono" x="34" y="238">LinkedBlockingQueue()</text>
+  <text class="sub" x="34" y="256">无界，offer 永远成功</text>
+  <rect class="core"   x="196" y="222" width="34" height="26" rx="2"/><text x="213" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#1</text>
+  <rect class="core"   x="234" y="222" width="34" height="26" rx="2"/><text x="251" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#2</text>
+  <rect class="queuec" x="272" y="222" width="34" height="26" rx="2"/><text x="289" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#3</text>
+  <rect class="queuec" x="310" y="222" width="34" height="26" rx="2"/><text x="327" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#4</text>
+  <rect class="queuec" x="348" y="222" width="34" height="26" rx="2"/><text x="365" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#5</text>
+  <rect class="queuec" x="386" y="222" width="34" height="26" rx="2"/><text x="403" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#6</text>
+  <rect class="queuec" x="424" y="222" width="34" height="26" rx="2"/><text x="441" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#7</text>
+  <rect class="queuec" x="462" y="222" width="34" height="26" rx="2"/><text x="479" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#8</text>
+  <rect class="queuec" x="500" y="222" width="34" height="26" rx="2"/><text x="517" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#9</text>
+  <rect class="queuec" x="538" y="222" width="34" height="26" rx="2"/><text x="555" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#10</text>
+  <rect class="queuec" x="576" y="222" width="34" height="26" rx="2"/><text x="593" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#11</text>
+  <rect class="queuec" x="614" y="222" width="34" height="26" rx="2"/><text x="631" y="240" fill="#fff" font-size="11" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace">#12</text>
+  <text class="mono" x="668" y="232" fill="#1a1a1a" font-size="12">接 12 拒 0</text>
+  <text class="mono" x="668" y="248" fill="#2f7a52" font-size="12">largest 2</text>
+
+  <!-- 队列余量示意 -->
+  <text class="sub" x="196" y="276">C 行队列里最后排着 10 个，所以 max=8 一次都没被问到。</text>
+
+  <line x1="34" y1="292" x2="866" y2="292" stroke="#e5e5e5" stroke-width="1"/>
+
+  <text class="lab" x="34" y="316">三行的 core 与 max 完全相同：core = 2，max = 8。</text>
+  <text class="lab" x="34" y="336">差别只在队列能不能对 offer 说「不」。</text>
+
+  <text class="sub" x="34" y="366">A：有界 → 排队 3 个，扩容 6 个，第 12 个拒</text>
+  <text class="sub" x="34" y="386">B：容量 0 → 跳过排队，直接扩容到 8，第 9 个就开始拒</text>
+  <text class="sub" x="34" y="406">C：无界 → 全排进队列，线程数 2 不动，max 变死代码</text>
+
+  <line x1="34" y1="420" x2="866" y2="420" stroke="#e5e5e5" stroke-width="1"/>
+  <text class="sub" x="34" y="442">读数：JDK 1.8.0_171 / Windows / 12 个逻辑核，任务都堵在同一个 CountDownLatch 上；换机器要重跑。</text>
+</svg>

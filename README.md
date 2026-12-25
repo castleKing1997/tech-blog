@@ -18,8 +18,12 @@
 
 - `code/hashmap-lab` — 树化阈值 64、扩容保序、扰动函数三组实测
 - `code/jvm-lab` — 内存分块、四种收集器日志、提前晋升、四种 OOM 各炸一遍
+- `code/instantiation-lab` — 类加载与 `<clinit>` 顺序、`allocateInstance` 只分配不装配、对象头与压缩指针
+- `code/threadpool-lab` — 一次 execute 的四道判断、三种队列的分流对比、ctl 拆位、四种拒绝策略
 
 ## 演示页
 
 - `demo/hashmap-bucket` — 落桶演算器与自测题
 - `demo/jvm-board` — GC 日志 / OOM 报错读牌器与自测题
+- `demo/class-birth` — 对象字节演算器（字段偏移与总大小）与自测题
+- `demo/threadpool` — 线程池演算器（每个任务进线程、进队列、扩容还是被拒）与自测题
