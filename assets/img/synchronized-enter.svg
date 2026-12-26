@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="560" fill="#fffefb"/>
+  <text x="40" y="46" font-size="20" font-weight="700" fill="#1a1a1a">一句 synchronized 之后，对象头被改了三遍</text>
+  <text x="40" y="72" font-size="13" fill="#555">同一个 Object，三个线程依次碰过：低 3 位决定这一刻落在哪一级，高位决定「谁是主人」记在哪</text>
+
+  <!-- 四列 -->
+  <!-- 1 -->
+  <g>
+    <rect x="40" y="100" width="196" height="186" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="40" y="100" width="196" height="26" fill="#8f8a82"/>
+    <text x="52" y="118" font-size="12" fill="#fff">① 刚 new 出来</text>
+    <text x="52" y="146" font-size="11" fill="#555">head</text>
+    <text x="52" y="166" font-size="13" font-family="Consolas, monospace" fill="#1a1a1a">0x0000000000000005</text>
+    <text x="52" y="190" font-size="11" fill="#555">low3</text>
+    <text x="96" y="190" font-size="15" font-weight="700" font-family="Consolas, monospace" fill="#8f8a82">101</text>
+    <text x="52" y="214" font-size="11" fill="#555">中间 54 位全 0：</text>
+    <text x="52" y="232" font-size="11" fill="#555">允许被偏向，还没人认领</text>
+    <text x="52" y="264" font-size="11" fill="#555">主人：</text>
+    <text x="86" y="264" font-size="11" fill="#1a1a1a">还没有</text>
+  </g>
+  <!-- 2 -->
+  <g>
+    <rect x="248" y="100" width="196" height="186" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="248" y="100" width="196" height="26" fill="#2f7a52"/>
+    <text x="260" y="118" font-size="12" fill="#fff">② A 第一次进门</text>
+    <text x="260" y="146" font-size="11" fill="#555">head</text>
+    <text x="260" y="166" font-size="13" font-family="Consolas, monospace" fill="#1a1a1a">0x000000001605D805</text>
+    <text x="260" y="190" font-size="11" fill="#555">low3</text>
+    <text x="304" y="190" font-size="15" font-weight="700" font-family="Consolas, monospace" fill="#2f7a52">101</text>
+    <text x="260" y="214" font-size="11" fill="#555">中间 54 位 = A 的线程指针</text>
+    <text x="260" y="232" font-size="11" fill="#555">一次 CAS，之后零开销</text>
+    <text x="260" y="264" font-size="11" fill="#555">主人：</text>
+    <text x="294" y="264" font-size="11" font-weight="700" fill="#2f7a52">记在对象头里</text>
+  </g>
+  <!-- 3 -->
+  <g>
+    <rect x="456" y="100" width="196" height="186" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="456" y="100" width="196" height="26" fill="#2b5aa8"/>
+    <text x="468" y="118" font-size="12" fill="#fff">③ B 来抢（A 还活着）</text>
+    <text x="468" y="146" font-size="11" fill="#555">head</text>
+    <text x="468" y="166" font-size="13" font-family="Consolas, monospace" fill="#1a1a1a">0x0000000017CFF208</text>
+    <text x="468" y="190" font-size="11" fill="#555">low3</text>
+    <text x="512" y="190" font-size="15" font-weight="700" font-family="Consolas, monospace" fill="#2b5aa8">00</text>
+    <text x="468" y="214" font-size="11" fill="#555">高位 = B 栈上 Lock Record</text>
+    <text x="468" y="232" font-size="11" fill="#555">撤销要停安全点、翻 A 的栈</text>
+    <text x="468" y="264" font-size="11" fill="#555">主人：</text>
+    <text x="502" y="264" font-size="11" font-weight="700" fill="#2b5aa8">记在 B 的栈帧上</text>
+  </g>
+  <!-- 4 -->
+  <g>
+    <rect x="664" y="100" width="196" height="186" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="664" y="100" width="196" height="26" fill="#a3832f"/>
+    <text x="676" y="118" font-size="12" fill="#fff">④ C 撞门（B 仍持锁）</text>
+    <text x="676" y="146" font-size="11" fill="#555">head</text>
+    <text x="676" y="166" font-size="13" font-family="Consolas, monospace" fill="#1a1a1a">0x00000000148336AA</text>
+    <text x="676" y="190" font-size="11" fill="#555">low3</text>
+    <text x="720" y="190" font-size="15" font-weight="700" font-family="Consolas, monospace" fill="#a3832f">10</text>
+    <text x="676" y="214" font-size="11" fill="#555">高位 = 堆外 ObjectMonitor</text>
+    <text x="676" y="232" font-size="11" fill="#555">C 进等锁队列，状态 BLOCKED</text>
+    <text x="676" y="264" font-size="11" fill="#555">主人：</text>
+    <text x="710" y="264" font-size="11" font-weight="700" fill="#a3832f">记在 monitor 里</text>
+  </g>
+
+  <!-- 触发条件箭头 -->
+  <g>
+    <line x1="236" y1="196" x2="246" y2="196" stroke="#b0aca4" stroke-width="1.5"/>
+    <line x1="444" y1="196" x2="454" y2="196" stroke="#b0aca4" stroke-width="1.5"/>
+    <line x1="652" y1="196" x2="662" y2="196" stroke="#b0aca4" stroke-width="1.5"/>
+    <text x="40" y="312" font-size="11" fill="#555">触发条件</text>
+    <text x="248" y="312" font-size="11" fill="#555">没有别的线程来抢</text>
+    <text x="456" y="312" font-size="11" fill="#555">另一个线程来抢，原来那个还活着</text>
+    <text x="664" y="312" font-size="11" fill="#555">主人还在里面，又来一个人</text>
+  </g>
+
+  <!-- 三条结论 -->
+  <rect x="40" y="340" width="820" height="150" fill="#f8f6f1" stroke="#e5e5e5"/>
+  <text x="56" y="368" font-size="12" fill="#555">从线程面板上读到的，比头里那几位更直白：</text>
+  <text x="56" y="394" font-size="13" font-family="Consolas, monospace" fill="#1a1a1a">C thread state=BLOCKED  lockName=java.lang.Object@70dea4e  lockOwner=B  blockedCount=1</text>
+  <text x="56" y="422" font-size="12" fill="#555">第 ② 步出锁一个字节都没写；第 ④ 步之后，谁持锁已经不在对象头里了。</text>
+  <text x="56" y="446" font-size="12" font-weight="700" fill="#1a1a1a">升级只往一个方向走：001 → 101 → 00 → 10，回不去。</text>
+  <text x="56" y="472" font-size="11" fill="#555">读数：JDK 1.8.0_171 / Windows / 12 逻辑核，-XX:BiasedLockingStartupDelay=0；十六进制尾数每次运行都不同，只看低 3 位。</text>
+
+  <text x="40" y="522" font-size="12" fill="#555">都走完之后头会不会还原，取决于退出时序：我两组读数分别是停在 10、回到 0x…01，这一格不当结论。</text>
+  <text x="40" y="544" font-size="12" fill="#555">要判断「撤销还是重偏向」，必须在 synchronized 里面读头，出锁后读到的已经是还原值。</text>
+</svg>

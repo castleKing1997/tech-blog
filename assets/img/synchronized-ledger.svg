@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="480" viewBox="0 0 900 480" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="480" fill="#fffefb"/>
+  <text x="40" y="44" font-size="20" font-weight="700" fill="#1a1a1a">撤销是有账本的：同一个类，第 20 次换主人，第 40 次整类除名</text>
+  <text x="40" y="70" font-size="13" fill="#555">两个线程轮流锁同一批对象，40 次之后看每个对象「第二个主人进门时」手里是什么</text>
+
+  <!-- 第一行 #1..#20 -->
+  <text x="40" y="104" font-size="12" fill="#555">#1 – #20</text>
+  <g>
+    <rect x="40"  y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="64"  y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="88"  y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="112" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="136" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="160" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="184" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="208" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="232" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="256" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="280" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="304" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="328" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="352" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="376" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="400" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="424" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="448" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="472" y="112" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="496" y="112" width="20" height="20" fill="#2f7a52" stroke="#1f5c3c"/>
+  </g>
+  <text x="498" y="104" font-size="11" font-weight="700" fill="#2f7a52">#20 批量重偏向</text>
+
+  <!-- 第二行 #21..#40 -->
+  <text x="40" y="164" font-size="12" fill="#555">#21 – #40</text>
+  <g>
+    <rect x="40"  y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="64"  y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="88"  y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="112" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="136" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="160" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="184" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="208" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="232" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="256" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="280" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="304" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="328" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="352" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="376" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="400" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="424" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="448" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="472" y="172" width="20" height="20" fill="#b9b4a9"/>
+    <rect x="496" y="172" width="20" height="20" fill="#b3261e" stroke="#8d1a15"/>
+  </g>
+  <text x="498" y="164" font-size="11" font-weight="700" fill="#b3261e">#40 整类撤销</text>
+
+  <!-- 右侧图例 -->
+  <g>
+    <rect x="600" y="112" width="14" height="14" fill="#b9b4a9"/>
+    <text x="622" y="124" font-size="12" fill="#1a1a1a">撤销：进门是 00，出锁后停在 001（39 个）</text>
+    <rect x="600" y="140" width="14" height="14" fill="#2f7a52"/>
+    <text x="622" y="152" font-size="12" fill="#1a1a1a">重偏向：进门还是 101，主人已换（1 个）</text>
+    <rect x="600" y="168" width="14" height="14" fill="#b3261e"/>
+    <text x="622" y="180" font-size="12" fill="#1a1a1a">第 40 次触发整类撤销，此后该类无偏向资格</text>
+    <text x="600" y="204" font-size="11" fill="#555">之后 new 一个同类对象：</text>
+    <text x="600" y="222" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">head=0x0000000000000001</text>
+  </g>
+
+  <!-- 虚拟机自己的说法 -->
+  <rect x="40" y="252" width="820" height="86" fill="#f8f6f1" stroke="#e5e5e5"/>
+  <text x="56" y="274" font-size="12" fill="#555">加 -XX:+TraceBiasedLocking，虚拟机会自己交代这两次：</text>
+  <text x="56" y="296" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">* Beginning bulk revocation (kind == rebias) because of object 0x… , type SynchronizedLab$H</text>
+  <text x="56" y="314" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">Rebiased object toward thread 0x…</text>
+  <text x="56" y="332" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">* Beginning bulk revocation (kind == revoke)  because of object 0x… , type SynchronizedLab$H</text>
+
+  <!-- 200 轮争抢统计 -->
+  <text x="40" y="372" font-size="13" font-weight="700" fill="#1a1a1a">同一份代码的第二个实验：200 轮争抢，抢完读头</text>
+  <text x="40" y="392" font-size="11" fill="#555">关掉偏向锁 -XX:-UseBiasedLocking</text>
+  <rect x="40" y="400" width="400" height="22" fill="#a3832f"/>
+  <text x="248" y="415" font-size="11" fill="#fff">膨胀 200 / 200</text>
+  <text x="452" y="415" font-size="11" fill="#555">停在轻量级 0</text>
+
+  <text x="40" y="440" font-size="11" fill="#555">开着偏向锁 -XX:BiasedLockingStartupDelay=0</text>
+  <rect x="40" y="448" width="362" height="18" fill="#a3832f"/>
+  <rect x="402" y="448" width="38" height="18" fill="#b9b4a9"/>
+  <text x="150" y="461" font-size="10" fill="#fff">膨胀 181</text>
+  <text x="452" y="461" font-size="11" fill="#555">001 共 19（该类已无偏向资格）· 停在轻量级 0</text>
+</svg>

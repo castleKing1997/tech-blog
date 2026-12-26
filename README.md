@@ -20,6 +20,7 @@
 - `code/jvm-lab` — 内存分块、四种收集器日志、提前晋升、四种 OOM 各炸一遍
 - `code/instantiation-lab` — 类加载与 `<clinit>` 顺序、`allocateInstance` 只分配不装配、对象头与压缩指针
 - `code/threadpool-lab` — 一次 execute 的四道判断、三种队列的分流对比、ctl 拆位、四种拒绝策略
+- `code/synchronized-lab` — 一条 monitorenter 时间线、200 轮争抢、同类 40 个对象的撤销计数、hash 与偏向抢同一块位置
 
 ## 演示页
 
@@ -27,3 +28,5 @@
 - `demo/jvm-board` — GC 日志 / OOM 报错读牌器与自测题
 - `demo/class-birth` — 对象字节演算器（字段偏移与总大小）与自测题
 - `demo/threadpool` — 线程池演算器（每个任务进线程、进队列、扩容还是被拒）与自测题
+- `demo/synchronized` — 对象头推演器（进几个线程、这个类撤销过几次，看头落在哪一级）与自测题
+
