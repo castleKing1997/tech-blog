@@ -20,7 +20,10 @@ description: 选几个条件，看这个对象进门时头落在哪一级、谁�
   .lab button:hover { border-color: #b3261e; color: #b3261e; }
   .out { width: 100%; border-collapse: collapse; font-size: .86rem; }
   .out th, .out td { border-bottom: 1px solid #e5e5e5; padding: .38rem .55rem; text-align: left; vertical-align: top; }
-  .out thead th { background: #f7f6f2; font-weight: 600; font-size: .8rem; color: #444; }
+  .out thead th { background: #f7f6f2; font-weight: 600; font-size: .8rem; color: #444; white-space: nowrap; }
+  .out th:nth-child(1), .out td:nth-child(1) { width: 3.4rem; }
+  .out th:nth-child(2), .out td:nth-child(2) { width: 5.2rem; }
+  .out th:nth-child(4), .out td:nth-child(4) { width: 6.2rem; }
   .out td.mono { font-family: "JetBrains Mono", Consolas, monospace; }
   .out td.biased { color: #1d6f42; font-weight: 600; }
   .out td.light  { color: #1a4fa0; font-weight: 600; }
@@ -279,3 +282,4 @@ description: 选几个条件，看这个对象进门时头落在哪一级、谁�
   build();
 })();
 </script>
+
