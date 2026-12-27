@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="520" fill="#fffefb"/>
+  <text x="40" y="46" font-size="20" font-weight="700" fill="#1a1a1a">同一个 putstatic，三份不同的产物</text>
+  <text x="40" y="72" font-size="13" fill="#555">C2 反汇编，本机 Oracle JDK 1.8.0_171：写普通字段一条 mov，写 volatile 字段多一条 lock，写 volatile 数组元素又回到一条 mov</text>
+
+  <!-- 1 普通字段 -->
+  <g>
+    <rect x="40" y="98" width="266" height="228" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="40" y="98" width="266" height="28" fill="#8f8a82"/>
+    <text x="54" y="117" font-size="12" fill="#fff">① static int plainInt</text>
+    <text x="54" y="150" font-size="11" fill="#555">汇编只有一条存储</text>
+    <text x="54" y="176" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">mov %edx,0x6c(%r10)</text>
+    <text x="54" y="200" font-size="11" fill="#8f8a82">;*putstatic plainInt</text>
+    <line x1="54" y1="216" x2="292" y2="216" stroke="#e5e5e5"/>
+    <text x="54" y="238" font-size="11" fill="#555">写进 store buffer 就返回</text>
+    <text x="54" y="258" font-size="11" fill="#555">什么时候被别人看见：不保证</text>
+    <text x="54" y="288" font-size="13" font-weight="700" fill="#8f8a82">lock：0 条</text>
+  </g>
+
+  <!-- 2 volatile 字段 -->
+  <g>
+    <rect x="318" y="98" width="266" height="228" fill="#fff" stroke="#b3261e"/>
+    <rect x="318" y="98" width="266" height="28" fill="#b3261e"/>
+    <text x="332" y="117" font-size="12" fill="#fff">② static volatile int volInt</text>
+    <text x="332" y="150" font-size="11" fill="#555">多出来的就是这一行</text>
+    <text x="332" y="176" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">mov %edx,0x70(%r10)</text>
+    <text x="332" y="200" font-size="12" font-family="Consolas, monospace" font-weight="700" fill="#b3261e">lock addl $0x0,(%rsp)</text>
+    <line x1="332" y1="216" x2="570" y2="216" stroke="#e5e5e5"/>
+    <text x="332" y="238" font-size="11" fill="#555">加的是 0，值不变，出力不出结果</text>
+    <text x="332" y="258" font-size="11" fill="#555">唯一的效果：lock 前缀那道屏障</text>
+    <text x="332" y="288" font-size="13" font-weight="700" fill="#b3261e">lock：1 条</text>
+  </g>
+
+  <!-- 3 数组元素 -->
+  <g>
+    <rect x="596" y="98" width="266" height="228" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="596" y="98" width="266" height="28" fill="#8f8a82"/>
+    <text x="610" y="117" font-size="12" fill="#fff">③ static volatile int[] volArr</text>
+    <text x="610" y="150" font-size="11" fill="#555">元素是 iastore，不是 volatile</text>
+    <text x="610" y="176" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">mov %edx,0x10(%r10)</text>
+    <text x="610" y="200" font-size="11" fill="#8f8a82">;*getstatic volArr</text>
+    <line x1="610" y1="216" x2="848" y2="216" stroke="#e5e5e5"/>
+    <text x="610" y="238" font-size="11" fill="#555">volatile 只修饰那个引用</text>
+    <text x="610" y="258" font-size="11" fill="#555">元素槽位没有任何标志位</text>
+    <text x="610" y="288" font-size="13" font-weight="700" fill="#8f8a82">lock：0 条</text>
+  </g>
+
+  <!-- 底部说明 -->
+  <rect x="40" y="356" width="822" height="122" fill="#faf8f3" stroke="#e5e5e5"/>
+  <text x="58" y="384" font-size="13" font-weight="700" fill="#1a1a1a">这条 lock 落在哪里：写侧</text>
+  <text x="58" y="410" font-size="12" fill="#555">store buffer（本核私有的写队列）→ 内存 / 别核缓存。普通写只进队列就返回；带 lock 前缀的指令会把</text>
+  <text x="58" y="430" font-size="12" fill="#555">它之前的写排空、并禁止跨越它重排，这就是 x86 上的完整屏障。</text>
+  <text x="58" y="458" font-size="12" fill="#1a1a1a">读侧一条指令都不加，代价是读不能提出循环、不能缓存 —— 见下一张图。</text>
+</svg>

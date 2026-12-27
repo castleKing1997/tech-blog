@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="500" fill="#fffefb"/>
+  <text x="40" y="46" font-size="20" font-weight="700" fill="#1a1a1a">读侧：一条指令都不加，差在「读一次」还是「每轮都读」</text>
+  <text x="40" y="72" font-size="13" fill="#555">同一个 while 循环等标志位，只有字段上有没有那个 volatile 标志位的区别</text>
+
+  <!-- 左：普通字段 -->
+  <g>
+    <rect x="40" y="98" width="400" height="300" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="40" y="98" width="400" height="30" fill="#8f8a82"/>
+    <text x="54" y="118" font-size="12" fill="#fff">① static boolean flagPlain</text>
+
+    <text x="54" y="150" font-size="11" fill="#555">进循环之前，读一次：</text>
+    <text x="54" y="172" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">movzbl 0x7c(%r10),%ebp</text>
+
+    <rect x="54" y="188" width="360" height="86" fill="#faf8f3" stroke="#e5e5e5"/>
+    <text x="66" y="208" font-size="11" fill="#555">循环体（跳回目标在它自己前面）</text>
+    <text x="66" y="230" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">callq nanoTime</text>
+    <text x="66" y="250" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">cmp %rbx,%rax ; jl 跳回</text>
+    <text x="66" y="268" font-size="11" fill="#b3261e">这里已经没有 flagPlain 的读了</text>
+
+    <text x="54" y="294" font-size="11" fill="#555">子线程 50ms 时置 true，循环不再读它</text>
+    <text x="54" y="330" font-size="15" font-weight="700" font-family="Consolas, monospace" fill="#b3261e">TIMEOUT 3000ms</text>
+    <text x="54" y="356" font-size="11" fill="#555">等满 3 秒窗口，一次都没看见</text>
+    <text x="54" y="382" font-size="11" fill="#555">加 -Xint 关掉 JIT：52357us 就看见了</text>
+  </g>
+
+  <!-- 右：volatile 字段 -->
+  <g>
+    <rect x="460" y="98" width="400" height="300" fill="#fff" stroke="#2f7a52"/>
+    <rect x="460" y="98" width="400" height="30" fill="#2f7a52"/>
+    <text x="474" y="118" font-size="12" fill="#fff">② static volatile boolean flagVol</text>
+
+    <text x="474" y="150" font-size="11" fill="#555">进循环之前不多读，进循环之后每轮读：</text>
+    <rect x="474" y="160" width="372" height="116" fill="#f2f8f2" stroke="#cfe3d4"/>
+    <text x="486" y="180" font-size="11" fill="#2f7a52">循环体（跳回目标 0x…280 在它前面）</text>
+    <text x="486" y="202" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">callq nanoTime ; cmp ; jge 退出</text>
+    <text x="486" y="224" font-size="12" font-family="Consolas, monospace" font-weight="700" fill="#2f7a52">movzbl 0x7d(%rbp),%r11d</text>
+    <text x="486" y="244" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">test %r11d,%r11d</text>
+    <text x="486" y="264" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">je 0x…280        ; 跳回，再读一次</text>
+
+    <text x="474" y="300" font-size="11" fill="#555">不能外提、不能缓存进寄存器</text>
+    <text x="474" y="336" font-size="15" font-weight="700" font-family="Consolas, monospace" fill="#2f7a52">SEEN 65669us</text>
+    <text x="474" y="362" font-size="11" fill="#555">写侧那条 lock 排空之后，这里读得到新值</text>
+    <text x="474" y="388" font-size="11" fill="#555">读侧本身：0 条额外指令</text>
+  </g>
+
+  <!-- 底部结论 -->
+  <rect x="40" y="416" width="822" height="62" fill="#faf8f3" stroke="#e5e5e5"/>
+  <text x="58" y="442" font-size="13" fill="#1a1a1a">同一个程序、同一条时间线，只换执行方式（JIT 与 -Xint），普通字段从 TIMEOUT 变成 52357us 看见。</text>
+  <text x="58" y="464" font-size="12" fill="#555">所以「看不见」不是缓存读不到，是那次读被编译器提前挪走了。</text>
+</svg>
