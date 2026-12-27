@@ -352,6 +352,8 @@ static void writeVolatileOnce(int n) { for (int i = 0; i < n; i++) volInt = i; }
 - **到 x86 上，写侧落成一条 `lock addl $0x0,(%rsp)`，读侧一条都不加，代价是「不许省」。**
 - **它管单步读、单步写的可见与顺序，不管复合动作，也不管数组元素。**
 
+不想打汇编的话，[volatile 判定器与自测题]({{ '/demo/volatile/' | relative_url }})在浏览器里点几下就能看：选一种字段、一种动作，可见性、原子性、有没有那条 `lock` 直接给结论，附五道可以直接对答案的选择题。
+
 ## 配套代码
 
 `code/volatile-lab`，`javac` 加 `java` 就能跑，三个 mode 对应正文三组读数：
@@ -377,6 +379,7 @@ static void writeVolatileOnce(int n) { for (int i = 0; i < n; i++) volInt = i; }
 - `i++` 丢多少、元素 `++` 丢多少，都取决于两个线程怎么被调度，同一次机器上连跑三次都不一样。这些数只用来回答「会不会丢」，不能当基准。
 - `AtomicIntegerArray` 那组只记录了结果，没拆它的汇编。要说它内部是哪条指令，得再单独打一次产物。
 - 本文所有汇编都来自 HotSpot 的 C2。别的 JVM 实现会不会也把 `flagPlain` 提出循环，这里没有测。
+
 
 
 
