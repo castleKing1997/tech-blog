@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="580" viewBox="0 0 900 580" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="580" fill="#fffefb"/>
+  <text x="40" y="46" font-size="20" font-weight="700" fill="#1a1a1a">一次 unlock，队列只前进一格</text>
+  <text x="40" y="72" font-size="13" fill="#555">反射 dump AQS 的 head / tail / waitStatus，本机 Oracle JDK 1.8.0_171：主线程持锁，四个线程 lock() 排队</text>
+
+  <!-- 上：unlock 之前 -->
+  <text x="40" y="112" font-size="13" font-weight="700" fill="#8f8a82">unlock 之前</text>
+
+  <g>
+    <rect x="40" y="126" width="150" height="66" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="40" y="126" width="150" height="24" fill="#8f8a82"/>
+    <text x="52" y="143" font-size="11" fill="#fff">head（哨兵）</text>
+    <text x="52" y="172" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">thread=null</text>
+    <text x="52" y="188" font-size="12" font-family="Consolas, monospace" fill="#b3261e">waitStatus=-1</text>
+  </g>
+  <line x1="192" y1="159" x2="212" y2="159" stroke="#8f8a82" stroke-width="1.5" marker-end="url(#ar)"/>
+  <g>
+    <rect x="214" y="126" width="150" height="66" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="214" y="126" width="150" height="24" fill="#5b6b7c"/>
+    <text x="226" y="143" font-size="11" fill="#fff">T1</text>
+    <text x="226" y="172" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">parked</text>
+    <text x="226" y="188" font-size="12" font-family="Consolas, monospace" fill="#b3261e">waitStatus=-1</text>
+  </g>
+  <line x1="366" y1="159" x2="386" y2="159" stroke="#8f8a82" stroke-width="1.5" marker-end="url(#ar)"/>
+  <g>
+    <rect x="388" y="126" width="150" height="66" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="388" y="126" width="150" height="24" fill="#5b6b7c"/>
+    <text x="400" y="143" font-size="11" fill="#fff">T2</text>
+    <text x="400" y="172" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">parked</text>
+    <text x="400" y="188" font-size="12" font-family="Consolas, monospace" fill="#b3261e">waitStatus=-1</text>
+  </g>
+  <line x1="540" y1="159" x2="560" y2="159" stroke="#8f8a82" stroke-width="1.5" marker-end="url(#ar)"/>
+  <g>
+    <rect x="562" y="126" width="150" height="66" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="562" y="126" width="150" height="24" fill="#5b6b7c"/>
+    <text x="574" y="143" font-size="11" fill="#fff">T3</text>
+    <text x="574" y="172" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">parked</text>
+    <text x="574" y="188" font-size="12" font-family="Consolas, monospace" fill="#b3261e">waitStatus=-1</text>
+  </g>
+  <line x1="714" y1="159" x2="734" y2="159" stroke="#8f8a82" stroke-width="1.5" marker-end="url(#ar)"/>
+  <g>
+    <rect x="736" y="126" width="124" height="66" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="736" y="126" width="124" height="24" fill="#8f8a82"/>
+    <text x="748" y="143" font-size="11" fill="#fff">T4 = tail</text>
+    <text x="748" y="172" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">parked</text>
+    <text x="748" y="188" font-size="12" font-family="Consolas, monospace" fill="#3f6b3f">waitStatus=0</text>
+  </g>
+
+  <text x="40" y="216" font-size="12" fill="#555">线程状态：T1 WAITING · T2 WAITING · T3 WAITING · T4 WAITING（四个都在 park）</text>
+  <text x="40" y="236" font-size="12" fill="#8f8a82">tail 身后没人，所以它的 waitStatus 是 0；head 却挂着 -1 —— 它承诺的是「叫醒 head.next」。</text>
+
+  <!-- 中间：unlock -->
+  <line x1="40" y1="256" x2="860" y2="256" stroke="#e5e5e5"/>
+  <text x="40" y="286" font-size="14" font-weight="700" fill="#b3261e">main unlock()</text>
+  <text x="150" y="286" font-size="13" fill="#1a1a1a">release(1) → tryRelease 把 state 减到 0 → unparkSuccessor(head) → LockSupport.unpark(head.next.thread)</text>
+  <text x="40" y="308" font-size="12" fill="#555">只 unpark 一个：另外三个线程在这一刻连被碰都没被碰。</text>
+
+  <!-- 下：unlock 之后 -->
+  <text x="40" y="344" font-size="13" font-weight="700" fill="#8f8a82">unlock 之后 +30ms</text>
+
+  <g>
+    <rect x="40" y="358" width="150" height="66" fill="#fff" stroke="#b3261e"/>
+    <rect x="40" y="358" width="150" height="24" fill="#b3261e"/>
+    <text x="52" y="375" font-size="11" fill="#fff">head（T1 的节点）</text>
+    <text x="52" y="404" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">thread=null</text>
+    <text x="52" y="420" font-size="12" font-family="Consolas, monospace" fill="#b3261e">waitStatus=-1</text>
+  </g>
+  <line x1="192" y1="391" x2="212" y2="391" stroke="#8f8a82" stroke-width="1.5" marker-end="url(#ar)"/>
+  <g>
+    <rect x="214" y="358" width="150" height="66" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="214" y="358" width="150" height="24" fill="#5b6b7c"/>
+    <text x="226" y="375" font-size="11" fill="#fff">T2</text>
+    <text x="226" y="404" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">parked</text>
+    <text x="226" y="420" font-size="12" font-family="Consolas, monospace" fill="#b3261e">waitStatus=-1</text>
+  </g>
+  <line x1="366" y1="391" x2="386" y2="391" stroke="#8f8a82" stroke-width="1.5" marker-end="url(#ar)"/>
+  <g>
+    <rect x="388" y="358" width="150" height="66" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="388" y="358" width="150" height="24" fill="#5b6b7c"/>
+    <text x="400" y="375" font-size="11" fill="#fff">T3</text>
+    <text x="400" y="404" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">parked</text>
+    <text x="400" y="420" font-size="12" font-family="Consolas, monospace" fill="#b3261e">waitStatus=-1</text>
+  </g>
+  <line x1="540" y1="391" x2="560" y2="391" stroke="#8f8a82" stroke-width="1.5" marker-end="url(#ar)"/>
+  <g>
+    <rect x="562" y="358" width="150" height="66" fill="#fff" stroke="#d8d5cc"/>
+    <rect x="562" y="358" width="150" height="24" fill="#8f8a82"/>
+    <text x="574" y="375" font-size="11" fill="#fff">T4 = tail</text>
+    <text x="574" y="404" font-size="12" font-family="Consolas, monospace" fill="#1a1a1a">parked</text>
+    <text x="574" y="420" font-size="12" font-family="Consolas, monospace" fill="#3f6b3f">waitStatus=0</text>
+  </g>
+
+  <g>
+    <rect x="736" y="358" width="124" height="66" fill="#f7f5ee" stroke="#d8d5cc" stroke-dasharray="3 3"/>
+    <text x="748" y="378" font-size="11" fill="#8f8a82">T1 已离开队列</text>
+    <text x="748" y="396" font-size="11" fill="#8f8a82">持锁中</text>
+    <text x="748" y="414" font-size="11" fill="#b3261e">TIMED_WAITING</text>
+  </g>
+
+  <text x="40" y="448" font-size="12" fill="#555">线程状态：T1 TIMED_WAITING · T2 WAITING · T3 WAITING · T4 WAITING（只少了一个等待者）</text>
+  <text x="40" y="466" font-size="12" fill="#8f8a82">拿锁时刻 54183 → 54395 → 54599 → 54803ms，间隔来自每个线程拿到锁后 sleep(200)。</text>
+
+  <line x1="40" y1="486" x2="860" y2="486" stroke="#e5e5e5"/>
+  <text x="40" y="512" font-size="12" fill="#1a1a1a">读法：head 只是「上一个持锁者留下的空壳」，thread 被 setHead 清成 null；真正的队伍是 head.next 往后的三条。</text>
+  <text x="40" y="534" font-size="12" fill="#1a1a1a">waitStatus 记的是「我对后继的承诺」，不是「我自己的状态」—— 所以持锁的 head 是 -1，队尾反而 0。</text>
+  <text x="40" y="556" font-size="12" fill="#8f8a82">读数来自 code/aqs-lab 的 queue 模式，换机器、换核数要重跑。</text>
+
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8f8a82"/>
+    </marker>
+  </defs>
+</svg>
