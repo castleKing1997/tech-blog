@@ -33,7 +33,7 @@ tags: [java, concurrency, aqs, cas]
 
 1. `state` 只是一个 `volatile int`，它代表什么由子类的 `tryAcquire` / `tryRelease` 解释，AQS 自己从不解释。
 2. 抢不到就排队，`waitStatus = -1` 写在**前驱**身上，意思是「我负责叫醒你」；所以 `release()` 只 `unpark(head.next)` 一个。
-3. 抢锁那一下是 CAS，机器码里就是一条 `lock cmpxchg`；失败就重读重试，线程越多重试越多，这是 `LongAdder` 存在的理由。
+3. 抢锁那一下是 CAS，机器码里就是一条 `lock cmpxchg`；有竞争时失败就重读再试，线程越多重试越多，这是 `LongAdder` 存在的理由。
 
 ## 一、把队列摆出来：head 是空壳，tail 身后没人
 
