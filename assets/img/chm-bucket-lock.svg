@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" role="img" aria-label="ConcurrentHashMap 桶结构与同桶读写耗时">
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <text x="24" y="30" font-size="15" fill="#222" font-weight="600">表长 128，45 个 key 落进 41 个非空桶，最长一条链 5 个节点</text>
+  <text x="24" y="52" font-size="12" fill="#6b6b60">前 12 个桶的实测形状：桶 01 攒了 5 个节点，其余大多空着或只挂 1 个</text>
+
+  <rect x="20" y="66" width="470" height="300" fill="#fbfbf6" stroke="#dcdcd4"/>
+
+  <text x="40" y="88" font-size="11" fill="#777">Node[] table</text>
+
+  <rect x="36" y="98" width="64" height="28" fill="#f4f4ef" stroke="#c9c9bf"/>
+  <text x="68" y="117" text-anchor="middle" font-size="11" fill="#777">00</text>
+  <line x1="100" y1="112" x2="126" y2="112" stroke="#555" marker-end="url(#ar)"/>
+  <rect x="132" y="100" width="52" height="24" fill="#fff" stroke="#9a9a8e"/>
+  <text x="158" y="116" text-anchor="middle" font-size="10" fill="#555">k=0</text>
+
+  <rect x="36" y="130" width="64" height="28" fill="#fdeeee" stroke="#8a1f1f" stroke-width="1.5"/>
+  <text x="68" y="149" text-anchor="middle" font-size="11" fill="#8a1f1f" font-weight="600">01</text>
+  <line x1="100" y1="144" x2="126" y2="144" stroke="#555" marker-end="url(#ar)"/>
+
+  <rect x="132" y="132" width="52" height="24" fill="#fdeeee" stroke="#8a1f1f" stroke-width="1.5"/>
+  <text x="158" y="148" text-anchor="middle" font-size="10" fill="#8a1f1f">k=1</text>
+  <line x1="184" y1="144" x2="196" y2="144" stroke="#555" marker-end="url(#ar)"/>
+  <rect x="202" y="132" width="52" height="24" fill="#fff" stroke="#9a9a8e"/>
+  <text x="228" y="148" text-anchor="middle" font-size="10" fill="#555">k=129</text>
+  <line x1="254" y1="144" x2="266" y2="144" stroke="#555" marker-end="url(#ar)"/>
+  <rect x="272" y="132" width="52" height="24" fill="#fff" stroke="#9a9a8e"/>
+  <text x="298" y="148" text-anchor="middle" font-size="10" fill="#555">k=257</text>
+  <line x1="324" y1="144" x2="336" y2="144" stroke="#555" marker-end="url(#ar)"/>
+  <rect x="342" y="132" width="52" height="24" fill="#fff" stroke="#9a9a8e"/>
+  <text x="368" y="148" text-anchor="middle" font-size="10" fill="#555">k=385</text>
+  <line x1="394" y1="144" x2="406" y2="144" stroke="#555" marker-end="url(#ar)"/>
+  <rect x="412" y="132" width="44" height="24" fill="#fff" stroke="#9a9a8e"/>
+  <text x="434" y="148" text-anchor="middle" font-size="10" fill="#555">…</text>
+  <text x="412" y="176" font-size="10" fill="#8a1f1f">共 5 个节点</text>
+
+  <rect x="36" y="162" width="64" height="28" fill="#f4f4ef" stroke="#c9c9bf"/>
+  <text x="68" y="181" text-anchor="middle" font-size="11" fill="#777">02</text>
+  <text x="132" y="182" font-size="11" fill="#b9b9ae">— 空桶</text>
+
+  <rect x="36" y="194" width="64" height="28" fill="#f4f4ef" stroke="#c9c9bf"/>
+  <text x="68" y="213" text-anchor="middle" font-size="11" fill="#777">03</text>
+  <line x1="100" y1="208" x2="126" y2="208" stroke="#555" marker-end="url(#ar)"/>
+  <rect x="132" y="196" width="52" height="24" fill="#fff" stroke="#9a9a8e"/>
+  <text x="158" y="212" text-anchor="middle" font-size="10" fill="#555">k=100098</text>
+
+  <rect x="36" y="226" width="64" height="28" fill="#f4f4ef" stroke="#c9c9bf"/>
+  <text x="68" y="245" text-anchor="middle" font-size="11" fill="#777">04</text>
+  <text x="132" y="246" font-size="11" fill="#b9b9ae">—</text>
+
+  <rect x="36" y="258" width="64" height="28" fill="#f4f4ef" stroke="#c9c9bf"/>
+  <text x="68" y="277" text-anchor="middle" font-size="11" fill="#777">05</text>
+  <text x="132" y="278" font-size="11" fill="#b9b9ae">—</text>
+
+  <rect x="36" y="290" width="64" height="28" fill="#f4f4ef" stroke="#c9c9bf"/>
+  <text x="68" y="309" text-anchor="middle" font-size="11" fill="#777">06</text>
+  <line x1="100" y1="304" x2="126" y2="304" stroke="#555" marker-end="url(#ar)"/>
+  <rect x="132" y="292" width="52" height="24" fill="#fff" stroke="#9a9a8e"/>
+  <text x="158" y="308" text-anchor="middle" font-size="10" fill="#555">k=100231</text>
+
+  <text x="36" y="344" font-size="11" fill="#8a1f1f">红框 = 这次被 synchronized(f) 锁住的那个头节点</text>
+  <text x="36" y="360" font-size="10" fill="#999">实心箭头 = next 指针；空桶没有节点可锁</text>
+
+  <rect x="510" y="66" width="366" height="300" fill="#fff" stroke="#dcdcd4"/>
+  <text x="530" y="90" font-size="12" fill="#222" font-weight="600">持锁者占住桶 01 的头节点 900 ms</text>
+  <text x="530" y="110" font-size="11" fill="#6b6b60">同一段时间里，三个动作的实测耗时：</text>
+
+  <rect x="530" y="126" width="326" height="54" fill="#eef6f1" stroke="#1f6b3a"/>
+  <text x="544" y="148" font-size="12" fill="#1f6b3a" font-weight="600">get 桶 01 · k=1</text>
+  <text x="544" y="168" font-size="13" fill="#1f6b3a">3 us（微秒）</text>
+
+  <rect x="530" y="190" width="326" height="54" fill="#fdeeee" stroke="#8a1f1f"/>
+  <text x="544" y="212" font-size="12" fill="#8a1f1f" font-weight="600">put 同桶 · k=200066</text>
+  <text x="544" y="232" font-size="13" fill="#8a1f1f">905 ms，等锁等出来的</text>
+
+  <rect x="530" y="254" width="326" height="54" fill="#eef6f1" stroke="#1f6b3a"/>
+  <text x="544" y="276" font-size="12" fill="#1f6b3a" font-weight="600">put 桶 67 · k=200000</text>
+  <text x="544" y="296" font-size="13" fill="#1f6b3a">29 us，另一把锁</text>
+
+  <text x="530" y="330" font-size="11" fill="#6b6b60">905 这个数不是 CHM 的开销，</text>
+  <text x="530" y="348" font-size="11" fill="#6b6b60">是 holder 持锁的时长 —— 差值才是证据。</text>
+</svg>

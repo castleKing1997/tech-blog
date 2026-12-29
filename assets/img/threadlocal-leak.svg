@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580">
+  <defs>
+    <marker id="st" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#333"/></marker>
+    <marker id="wk" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#8a1f1f"/></marker>
+  </defs>
+
+  <text x="24" y="30" font-size="15" fill="#222" font-weight="600">值不在 ThreadLocal 里，在 Thread 里；弱引用只包住 key 那一头</text>
+  <text x="24" y="52" font-size="12" fill="#6b6b60">同一份槽位 dump：上是 set 之后，下是把 ThreadLocal 引用置 null、System.gc() 三轮之后</text>
+
+  <rect x="20" y="66" width="860" height="170" fill="#fbfbf6" stroke="#dcdcd4"/>
+  <text x="40" y="90" font-size="12" fill="#222" font-weight="600">set 之后</text>
+
+  <rect x="40" y="104" width="100" height="46" fill="#f4f4ef" stroke="#9a9a8e"/>
+  <text x="90" y="124" text-anchor="middle" font-size="12" fill="#333">Thread</text>
+  <text x="90" y="140" text-anchor="middle" font-size="10" fill="#777">tl-owner</text>
+
+  <line x1="140" y1="127" x2="168" y2="127" stroke="#333" marker-end="url(#st)"/>
+
+  <rect x="174" y="98" width="140" height="110" fill="#fff" stroke="#9a9a8e"/>
+  <text x="244" y="116" text-anchor="middle" font-size="11" fill="#333">ThreadLocalMap</text>
+  <rect x="186" y="126" width="116" height="62" fill="#eef6f1" stroke="#1f6b3a"/>
+  <text x="244" y="146" text-anchor="middle" font-size="10" fill="#1f6b3a">Entry · slot 3</text>
+  <text x="244" y="166" text-anchor="middle" font-size="10" fill="#1f6b3a">key / value</text>
+
+  <line x1="302" y1="140" x2="342" y2="112" stroke="#8a1f1f" stroke-dasharray="4 3" marker-end="url(#wk)"/>
+  <text x="318" y="118" font-size="9" fill="#8a1f1f">弱</text>
+  <rect x="348" y="86" width="124" height="40" fill="#f6f6f6" stroke="#8a1f1f"/>
+  <text x="410" y="104" text-anchor="middle" font-size="10" fill="#8a1f1f">ThreadLocal(key)</text>
+  <text x="410" y="119" text-anchor="middle" font-size="9" fill="#999">还活着</text>
+
+  <rect x="474" y="126" width="180" height="52" fill="#eef6f1" stroke="#1f6b3a"/>
+  <text x="564" y="148" text-anchor="middle" font-size="11" fill="#1f6b3a">value = byte[8388608]</text>
+  <text x="564" y="167" text-anchor="middle" font-size="10" fill="#1f6b3a">8 MB，强引用</text>
+  <line x1="302" y1="166" x2="468" y2="160" stroke="#333" marker-end="url(#st)"/>
+
+  <rect x="20" y="252" width="860" height="170" fill="#fdf9f9" stroke="#e2cccc"/>
+  <text x="40" y="276" font-size="12" fill="#222" font-weight="600">GC 三轮之后</text>
+
+  <rect x="40" y="290" width="100" height="46" fill="#f4f4ef" stroke="#9a9a8e"/>
+  <text x="90" y="310" text-anchor="middle" font-size="12" fill="#333">Thread</text>
+  <text x="90" y="326" text-anchor="middle" font-size="10" fill="#777">tl-owner</text>
+
+  <line x1="140" y1="313" x2="168" y2="313" stroke="#333" marker-end="url(#st)"/>
+
+  <rect x="174" y="284" width="140" height="110" fill="#fff" stroke="#9a9a8e"/>
+  <text x="244" y="302" text-anchor="middle" font-size="11" fill="#333">ThreadLocalMap</text>
+  <rect x="186" y="312" width="116" height="62" fill="#fdeeee" stroke="#8a1f1f"/>
+  <text x="244" y="332" text-anchor="middle" font-size="10" fill="#8a1f1f">Entry · slot 3</text>
+  <text x="244" y="352" text-anchor="middle" font-size="10" fill="#8a1f1f">key = null</text>
+
+  <line x1="302" y1="326" x2="342" y2="298" stroke="#8a1f1f" stroke-dasharray="4 3" marker-end="url(#wk)"/>
+  <rect x="348" y="272" width="124" height="40" fill="#f6f6f6" stroke="#8a1f1f" stroke-dasharray="4 3"/>
+  <text x="410" y="290" text-anchor="middle" font-size="10" fill="#8a1f1f">ThreadLocal(key)</text>
+  <text x="410" y="305" text-anchor="middle" font-size="9" fill="#8a1f1f">已被 GC 回收</text>
+
+  <line x1="302" y1="352" x2="468" y2="346" stroke="#333" marker-end="url(#st)"/>
+  <rect x="474" y="312" width="200" height="52" fill="#fdeeee" stroke="#8a1f1f"/>
+  <text x="574" y="334" text-anchor="middle" font-size="11" fill="#8a1f1f">value = byte[8388608]</text>
+  <text x="574" y="353" text-anchor="middle" font-size="10" fill="#8a1f1f">仍然占着 8 MB</text>
+
+  <text x="40" y="396" font-size="11" fill="#333">Thread → threadLocals → Entry → value 全是实线，线程还活着，一节都不断</text>
+  <text x="40" y="414" font-size="11" fill="#8a1f1f">断的只有虚线那头：key 被收走，value 原地不动</text>
+
+  <text x="40" y="452" font-size="12" fill="#222" font-weight="600">remove 之后</text>
+  <text x="40" y="474" font-size="11" fill="#333">自己那一格清空（slot 10 消失），但先前漏下的 slot 3 还在：key = null，value = byte[8 MB]</text>
+  <text x="40" y="496" font-size="11" fill="#6b6b60">清理过期槽位要等下一次 set / remove / rehash 正好扫到它，线程池里的线程不死，就很难扫到</text>
+</svg>

@@ -23,6 +23,7 @@
 - `code/synchronized-lab` — 一条 monitorenter 时间线、200 轮争抢、同类 40 个对象的撤销计数、hash 与偏向抢同一块位置
 - `code/volatile-lab` — 标志位可见性、i++ 丢更新、volatile 数组元素与 AtomicIntegerArray、读写的 ns/op、五个方法的汇编
 - `code/aqs-lab` — 一次 unlock 只醒一个的队列 dump、unpark 许可证上限、1/2/4/8 线程的 CAS 重试次数、ABA、LongAdder 与那段 lock cmpxchg
+- `code/chm-tl` — 桶结构与锁桶头时 get/同桶 put/异桶 put 的耗时、构造器传参与实际表长、计数摊格子、扩容滞后、ThreadLocal 槽位与线程池串值
 
 ## 演示页
 
@@ -33,5 +34,6 @@
 - `demo/synchronized` — 对象头推演器（进几个线程、这个类撤销过几次，看头落在哪一级）与自测题
 - `demo/volatile` — volatile 判定器（字段 × 动作，看可见性、原子性、有没有那条 lock）与自测题
 - `demo/aqs` — AQS 队列推演器（几个人排队、unlock 一次谁醒、被 interrupt 的人怎么跳过）与自测题
+- `demo/chm-tl` — 选路推演器（需求 × 线程来源，该共享还是各存一份、会踩什么坑）与自测题
 
 

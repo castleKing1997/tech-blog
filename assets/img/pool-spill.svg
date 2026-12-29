@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400">
+  <defs>
+    <marker id="f" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#555"/></marker>
+  </defs>
+
+  <text x="24" y="30" font-size="15" fill="#222" font-weight="600">单线程池：四个任务排在同一条线程上，值也就排在同一个 map 里</text>
+  <text x="24" y="52" font-size="12" fill="#6b6b60">实测输出：A 设值不删，B 原样读到 A 的值；C 在 finally 里 remove，D 读到 null</text>
+
+  <rect x="24" y="76" width="852" height="86" fill="#fbfbf6" stroke="#dcdcd4"/>
+  <text x="40" y="98" font-size="11" fill="#777">pool-1-thread-1（整条实验只起过这一个工作线程）</text>
+
+  <rect x="40" y="110" width="150" height="40" fill="#fff" stroke="#9a9a8e"/>
+  <text x="115" y="128" text-anchor="middle" font-size="11" fill="#333">任务 A</text>
+  <text x="115" y="144" text-anchor="middle" font-size="10" fill="#777">set(task-A-value)</text>
+
+  <line x1="190" y1="130" x2="226" y2="130" stroke="#555" marker-end="url(#f)"/>
+
+  <rect x="232" y="110" width="160" height="40" fill="#fdeeee" stroke="#8a1f1f"/>
+  <text x="312" y="128" text-anchor="middle" font-size="11" fill="#8a1f1f">任务 B</text>
+  <text x="312" y="144" text-anchor="middle" font-size="10" fill="#8a1f1f">读到 task-A-value</text>
+
+  <line x1="392" y1="130" x2="428" y2="130" stroke="#555" marker-end="url(#f)"/>
+
+  <rect x="434" y="110" width="170" height="40" fill="#eef6f1" stroke="#1f6b3a"/>
+  <text x="519" y="128" text-anchor="middle" font-size="11" fill="#1f6b3a">任务 C</text>
+  <text x="519" y="144" text-anchor="middle" font-size="10" fill="#1f6b3a">set + finally remove</text>
+
+  <line x1="604" y1="130" x2="640" y2="130" stroke="#555" marker-end="url(#f)"/>
+
+  <rect x="646" y="110" width="150" height="40" fill="#eef6f1" stroke="#1f6b3a"/>
+  <text x="721" y="128" text-anchor="middle" font-size="11" fill="#1f6b3a">任务 D</text>
+  <text x="721" y="144" text-anchor="middle" font-size="10" fill="#1f6b3a">读到 null</text>
+
+  <text x="40" y="196" font-size="12" fill="#333" font-weight="600">问题不在「有没有共享变量」，在「线程有没有换」</text>
+  <text x="40" y="218" font-size="11" fill="#6b6b60">threadLocals 挂在 Thread 对象上，任务结束不回收；线程池只复用线程，不重置 map。</text>
+
+  <rect x="24" y="236" width="852" height="120" fill="#fff" stroke="#dcdcd4"/>
+  <text x="40" y="258" font-size="11" fill="#333">同一个类，两条路的写法差别只有一处：</text>
+  <text x="40" y="282" font-size="11" fill="#1f6b3a">共享一份：static Map + ConcurrentHashMap，谁写谁看见</text>
+  <text x="40" y="304" font-size="11" fill="#8a1f1f">各存一份：static ThreadLocal + try { set } finally { remove }</text>
+  <text x="40" y="330" font-size="11" fill="#999">漏掉 finally 那三行，下一个人就在同一条线程上捡到你的值</text>
+</svg>
