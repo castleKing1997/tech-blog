@@ -1,0 +1,43 @@
+<svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="深分页 LIMIT 偏移量读放大示意图">
+  <rect x="0" y="0" width="900" height="470" fill="#fff"/>
+  <g font-family="-apple-system,Segoe UI,sans-serif" font-size="13" fill="#262626">
+
+    <text x="40" y="34" font-size="14" font-weight="600">LIMIT 1000000, 10 读的到底是什么</text>
+
+    <rect x="40" y="58" width="780" height="46" fill="#f2f2ee" stroke="#cfcfc6"/>
+    <rect x="40" y="58" width="390" height="46" fill="#d9d5c8" stroke="#8a7a4e"/>
+    <rect x="430" y="58" width="8" height="46" fill="#1f6b3a"/>
+
+    <text x="235" y="80" text-anchor="middle" font-size="12" font-weight="600">前 1 000 000 行：读出来，然后丢掉</text>
+    <text x="620" y="80" text-anchor="middle" font-size="12">后 1 000 000 行：根本没读</text>
+
+    <text x="40" y="126" font-size="11" fill="#6b6b60">id 1</text>
+    <text x="820" y="126" text-anchor="end" font-size="11" fill="#6b6b60">id 2 000 000</text>
+    <text x="434" y="144" font-size="12" fill="#1f6b3a" font-weight="600">这 10 行才是你要的</text>
+
+    <text x="40" y="182" font-size="13" font-weight="600">四条语句，条形按 Handler_read_next（读了多少索引项）等比画</text>
+
+    <text x="40" y="222" font-size="12">LIMIT 10</text>
+    <rect x="180" y="208" width="8" height="22" fill="#1f6b3a"/>
+    <text x="200" y="222" font-size="12" font-weight="600" fill="#1f6b3a">0.05 ms</text>
+    <text x="290" y="222" font-size="11" fill="#6b6b60">read_next = 9，一行一行点着读</text>
+
+    <text x="40" y="268" font-size="12">LIMIT 1000000,10</text>
+    <rect x="180" y="254" width="560" height="22" fill="#8a1f1f" opacity="0.8"/>
+    <text x="748" y="268" font-size="12" font-weight="600" fill="#8a1f1f">281 ms</text>
+    <text x="180" y="292" font-size="11" fill="#6b6b60">read_next = 1 000 009，前 100 万项全部读出来再丢</text>
+
+    <text x="40" y="326" font-size="12">只取 id，同一 offset</text>
+    <rect x="180" y="312" width="560" height="22" fill="#1f6b3a" opacity="0.8"/>
+    <text x="748" y="326" font-size="12" font-weight="600" fill="#1f6b3a">205 ms</text>
+    <text x="180" y="350" font-size="11" fill="#6b6b60">read_next 同样是 1 000 009，但读的是索引页：Covering index scan 177 ms</text>
+
+    <text x="40" y="384" font-size="12">延迟关联</text>
+    <rect x="180" y="370" width="560" height="22" fill="#6b6b60" opacity="0.75"/>
+    <text x="748" y="384" font-size="12" font-weight="600" fill="#4a4a42">208 ms</text>
+    <text x="180" y="408" font-size="11" fill="#6b6b60">子查询 Covering 181 ms + 回表 10 次 × 0.003 ms</text>
+
+    <rect x="40" y="424" width="820" height="34" rx="5" fill="#f6f6f2" stroke="#dcdcd4"/>
+    <text x="60" y="446" font-size="12">延迟关联省的是那 100 万次回表，offset 的 100 万次照数不误。</text>
+  </g>
+</svg>
