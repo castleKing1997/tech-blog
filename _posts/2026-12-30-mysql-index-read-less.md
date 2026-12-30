@@ -25,9 +25,7 @@ SELECT SUM(CHAR_LENGTH(name))  FROM t_user WHERE city='bj';  -- 919 ms
 
 ## 一、先把三条「同类现象」摆出来
 
-<div class="plain">
 <p>这一节只做一件事：让你相信「贵」不是玄学，每次都能被同样的三组读数抓住。</p>
-</div>
 
 第一条是上面那个 39 对 919。
 
@@ -61,9 +59,7 @@ EXPLAIN SELECT COUNT(*) FROM t_user WHERE city='bj' AND age>20; -- type=range, k
 
 ## 三、这张表长什么样：两棵树，三层页
 
-<div class="plain">
 <p>这一节给你算账的底数：200 万行到底占多少页、树有多高。没有这组数，后面所有「读了多少」都没有参照物。</p>
-</div>
 
 `mysql.innodb_index_stats` 里直接能读到索引的页数：
 
@@ -96,9 +92,7 @@ WHERE database_name='lab' AND table_name='t_user'
 
 ## 四、39 毫秒与 919 毫秒：差的是 25 万次回表
 
-<div class="plain">
 <p>这一节回答开场那个问题：为什么多要一列 name 就贵 23 倍。</p>
-</div>
 
 先看两句话的 `EXPLAIN ANALYZE`：
 
@@ -150,9 +144,7 @@ WHERE city='bj' AND age=18   Covering index lookup   7.96 ms  rows=50000
 
 ## 五、深分页：为 10 行读 100 万行
 
-<div class="plain">
 <p>这一节把「少读」的第一层（少读行）量给你看，也顺手纠正一个流传很广的对比数字。</p>
-</div>
 
 `LIMIT m, n` 的语义是「先凑出前 m+n 行，再扔掉前 m 行」。所以 offset 越大，白读的行越多。
 
@@ -193,9 +185,7 @@ SELECT * FROM t_user WHERE id > 1000123 ORDER BY id LIMIT 10
 
 ## 六、`key_len` 66 与 67：联合索引走到第几列
 
-<div class="plain">
 <p>这一节讲一个现场最好验证的手艺：不用背最左前缀，看 <code>key_len</code> 就知道用到了第几列。</p>
-</div>
 
 ```sql
 EXPLAIN SELECT * FROM t_user WHERE city='bj' AND age=25;  -- key_len 67, ref const,const, rows 1
@@ -216,9 +206,7 @@ EXPLAIN SELECT * FROM t_user WHERE age=25;                -- type ALL, possible_
 
 ## 七、131 与 130：索引下推是「过滤」不是「定位」
 
-<div class="plain">
 <p>这一节解释 <code>type</code> 为什么从 <code>ref</code> 掉到 <code>range</code>：多出来的 1 字节，换的是过滤位置。</p>
-</div>
 
 ```sql
 EXPLAIN SELECT * FROM t_user WHERE name='u1234';          -- key_len 130, ref,  rows 1
@@ -243,9 +231,7 @@ name LIKE '%123'     ALL    key NULL    rows 1990003
 
 ## 八、`possible_keys` 有值、`key` 是 NULL：优化器算完账放弃了
 
-<div class="plain">
 <p>这一节把「索引坏了」和「优化器不划算」分开，顺便量一次它放弃之后到底多读了多少。</p>
-</div>
 
 ```sql
 EXPLAIN SELECT * FROM t_user WHERE city='bj' AND age>20;
@@ -286,9 +272,7 @@ Handler_read_rnd_next = 2 000 001
 
 ## 九、估算 536486，实际 250000
 
-<div class="plain">
 <p>这一节提醒你：<code>rows</code> 是采样估出来的，不是数出来的，别拿它当精确值做判断。</p>
-</div>
 
 ```text
 EXPLAIN       WHERE city='bj'  ->  rows = 536486
