@@ -488,7 +488,7 @@ UPDATE t_account SET balance = balance + 1 WHERE id = 2
 8. t+60：交叉更新，470.1 毫秒内成环，A 报 1213，日志落在 `WE ROLL BACK TRANSACTION (2)`。
 9. t+70：`10-reset.sql` 复位，整套可以重跑。
 
-全部脚本在 `code/mysql-tx-lock/`，`run-all.ps1` 一条命令跑完，日志一次成型。想自己推演「不同 WHERE 会留多少锁」，可以玩这个 {{ '/demo/mysql-lock/' | relative_url }}。
+全部脚本在 `code/mysql-tx-lock/`，`run-all.ps1` 一条命令跑完，日志一次成型。想自己推演「不同 WHERE 会留多少锁」，可以玩这个[锁范围账本]({{ '/demo/mysql-lock/' | relative_url }})。
 
 ## 三句话收尾
 
