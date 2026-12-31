@@ -1,0 +1,6 @@
+-- 06-r 同一个范围查，持锁会话切到 READ-COMMITTED：只锁命中记录，不锁空档
+SET SESSION transaction_isolation = 'READ-COMMITTED';
+START TRANSACTION;
+SELECT * FROM t_order WHERE id BETWEEN 10 AND 20 FOR UPDATE;
+SELECT SLEEP(8);
+ROLLBACK;

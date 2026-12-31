@@ -1,0 +1,5 @@
+-- 探针：t_order 上的锁，原样列出（看 LOCK_MODE 与 LOCK_DATA 里到底写了什么）
+SELECT ENGINE_TRANSACTION_ID AS trx, INDEX_NAME, LOCK_TYPE, LOCK_MODE, LOCK_STATUS, LOCK_DATA
+FROM performance_schema.data_locks
+WHERE OBJECT_NAME = 't_order'
+ORDER BY INDEX_NAME, LOCK_DATA;

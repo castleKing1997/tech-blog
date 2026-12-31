@@ -25,6 +25,7 @@
 - `code/aqs-lab` — 一次 unlock 只醒一个的队列 dump、unpark 许可证上限、1/2/4/8 线程的 CAS 重试次数、ABA、LongAdder 与那段 lock cmpxchg
 - `code/chm-tl` — 桶结构与锁桶头时 get/同桶 put/异桶 put 的耗时、构造器传参与实际表长、计数摊格子、扩容滞后、ThreadLocal 槽位与线程池串值
 - `code/mysql-index` — 200 万行的索引页数账、回表与覆盖索引的耗时、深分页四种写法、key_len 算术、估算与实际的差
+- `code/mysql-tx-lock` — 2 万行表的锁条数（RR 20039 对 RC 21）、主键与唯一索引点查的 1 条/2 条、空档锁挡住不存在的 id、等锁与死锁日志
 
 ## 演示页
 
@@ -37,5 +38,6 @@
 - `demo/aqs` — AQS 队列推演器（几个人排队、unlock 一次谁醒、被 interrupt 的人怎么跳过）与自测题
 - `demo/chm-tl` — 选路推演器（需求 × 线程来源，该共享还是各存一份、会踩什么坑）与自测题
 - `demo/mysql-index` — 读法账本（过滤走哪棵树 × 要哪些列，读多少索引项、回几次表）与自测题
+- `demo/mysql-lock` — 锁范围账本（WHERE 形态 × 隔离级别，留几条锁、锁不锁空档、别人能不能插）与自测题
 
 
