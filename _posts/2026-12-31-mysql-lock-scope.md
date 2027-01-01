@@ -1,7 +1,7 @@
 ---
 layout: default
 title: 「同一条 UPDATE，一条留下 21 把锁，一条留下 20039 把锁：锁是加在索引条目上的」
-description: 一张 2 万行的表，k 列没有索引，UPDATE 命中 20 行。RR 下这 6 秒里 performance_schema.data_locks 有 20039 条，切到 RC 只剩 21 条；另一张 4 行的表上，一个不存在的 id=15 被挡住 3.14 秒。这篇用 data_locks、innodb_trx 和死锁日志，把「锁按什么铺开」量出来。
+description: 一张 2 万行的表，k 列没有索引，UPDATE 命中 20 行。RR 下这 6 秒里 performance_schema.data_locks 有 20039 条，切到 RC 只剩 21 条；另一张 4 行的表上，一个不存在的 id=15 被挡住 3.14 秒。这篇用 data_locks、innodb_trx 和死锁日志，把「锁按什么铺开」量出来；末尾补一组：多出来的 38 条锁等于聚簇索引的叶子页数，行宽从 8 拉到 400 就变成 572 条。
 date: 2026-12-31 13:20:00 +0800
 tags: [mysql, innodb, transaction, lock, sql]
 ---
@@ -98,7 +98,7 @@ total_locks = 20039
 
 同一个事务在 `innodb_trx` 里是 `trx_state = RUNNING`、`trx_rows_modified = 20`。改了 20 行，留了 20038 条记录锁。
 
-多出来的那些锁在哪里，再切一刀看 `LOCK_DATA`：20000 个主键值上各一条，剩下 38 条全部挂在 `supremum pseudo-record`（索引末尾的伪记录）上。**这 38 条我没追成因，正文只把它当作「整张表的条目都被扫过」的证据，不解释它为什么是 38。**
+多出来的那些锁在哪里，再切一刀看 `LOCK_DATA`：20000 个主键值上各一条，剩下 38 条全部挂在 `supremum pseudo-record`（索引末尾的伪记录）上。**这 38 条当天没追成因，只当作「整张表的条目都被扫过」的证据。原因后来补上了，在下一节。**
 
 换成 RC，同一句 UPDATE：
 
@@ -178,7 +178,133 @@ ROLLBACK;
 </svg>
 </figure>
 
-## 五、换成点查：1 条和 2 条
+## 五、那 38 条不是 bug，是叶子页数
+
+这一节是 2027-01-01 补的：上一篇在这里留了「38 条没追成因」，今天把它追完，全部读数重跑了一遍。
+
+先排除最省事的解释：这 38 条不是同一条记录被数了 38 遍。把「锁条数」和「锁结构数」一起数：
+
+```sql
+SELECT OBJECT_NAME AS t,
+       COUNT(*) AS lock_structs,
+       SUM(LOCK_DATA = 'supremum pseudo-record') AS supremum_locks,
+       COUNT(DISTINCT LOCK_DATA) AS distinct_records
+FROM performance_schema.data_locks
+WHERE OBJECT_NAME = 't_big'
+GROUP BY OBJECT_NAME;
+```
+
+```text
++-------+-------------+----------------+------------------+
+| t     | lock_structs| supremum_locks | distinct_records |
++-------+-------------+----------------+------------------+
+| t_big | 20039       | 38             | 20001            |
++-------+-------------+----------------+------------------+
+```
+
+20039 条锁对应 20039 条不同的行（`COUNT(DISTINCT LOCK_DATA)` 是 20001，因为 38 条共享同一个 `supremum pseudo-record` 的值），而且全挂在同一个事务、同一个线程上。**38 个独立的锁结构压在同一条伪记录上，说明扫描过程中它被反复锁了 38 次，不是计数出了问题。**
+
+接着排除「跟改了多少行有关」。把 WHERE 换成 `1 = 1`，同一张表、2 万行全改：
+
+```text
+WHERE k = 500 ：20039 条，supremum 38 条
+WHERE 1 = 1   ：20039 条，supremum 38 条
+```
+
+改 20 行和改 20000 行，锁条数一模一样。所以这批锁不是跟着「改了多少」走的。
+
+那就只剩表结构这一维。把同一批数据抄成行宽不同的表，同一条无索引 UPDATE 各跑一遍：
+
+| 表 | 行数 | pad 长度 | 索引页数 | supremum 锁 | 总锁数 |
+|---|---|---|---|---|---|
+| t_tiny | 100 | 8 | 1 | 1 | 102 |
+| t_small | 1000 | 8 | 4 | 3 | 1004 |
+| t_big | 20000 | 8 | 39 | 38 | 20039 |
+| t_wide | 20000 | 200 | 305 | 304 | 20305 |
+| t_w400 | 20000 | 400 | 573 | 572 | 20573 |
+
+索引页数是从缓冲池里数出来的：
+
+```sql
+SELECT TABLE_NAME AS t, PAGE_TYPE, COUNT(*) AS pages
+FROM information_schema.INNODB_BUFFER_PAGE
+WHERE TABLE_NAME REGEXP 't_big|t_wide|t_w400|t_small|t_tiny'
+GROUP BY TABLE_NAME, PAGE_TYPE;
+```
+
+**五张表，supremum 锁条数都等于索引页数减一：39→38、305→304、573→572、4→3；只有一页的小表不减，1→1。**
+
+说白了，RR 拿的是 next-key 锁，锁记录本身加它前面的空档。扫到一页最后一条记录时，它的「下一条」已经不在这一页上了，那格就是页尾的 supremum，于是每跨过一个叶子页，就多锁一把 supremum。行越宽，一页装得越少，页数越多，这把锁越多：同样 2 万行，pad 8 是 38 把，pad 200 是 304 把，pad 400 是 572 把。
+
+顺带说一句，「减一」那一步是按五张表一致的表现推的：`INNODB_BUFFER_PAGE` 只按 `INDEX` 类型计页，不区分叶子页和非叶层，我没有把非叶页数单独数出来，所以只写「页数减一」，不写「非叶层正好一页」。
+
+<figure>
+<svg viewBox="0 0 900 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="五张表的索引页数与 supremum 锁条数对比">
+  <style>
+    .t{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+    .h{font-size:17px;font-weight:600;fill:#1a1a1a}
+    .s{font-size:13px;fill:#4a4a4a}
+    .n{font-size:12px;fill:#6b6b6b}
+    .pg{fill:#e8e3d6;stroke:#b9b3a3}
+    .sp{fill:#fdf3f2;stroke:#b3261e}
+  </style>
+  <text class="t h" x="30" y="34">supremum 锁条数 = 索引页数 − 1</text>
+  <text class="t s" x="30" y="58">同一条无索引 UPDATE，行数一样也能差出十几倍的锁</text>
+
+  <text class="t n" x="210" y="92">灰：索引页数　　红：挂 supremum 的锁条数</text>
+
+  <text class="t s" x="30" y="122">t_tiny　100 行</text>
+  <rect class="pg" x="210" y="106" width="3" height="20"/>
+  <rect class="sp" x="210" y="128" width="3" height="20"/>
+  <text class="t n" x="221" y="121">1 页</text>
+  <text class="t n" x="221" y="143">1 条</text>
+
+  <text class="t s" x="30" y="186">t_small　1000 行</text>
+  <rect class="pg" x="210" y="170" width="4" height="20"/>
+  <rect class="sp" x="210" y="192" width="3" height="20"/>
+  <text class="t n" x="222" y="185">4 页</text>
+  <text class="t n" x="221" y="207">3 条</text>
+
+  <text class="t s" x="30" y="250">t_big　20000 行</text>
+  <rect class="pg" x="210" y="234" width="35" height="20"/>
+  <rect class="sp" x="210" y="256" width="34" height="20"/>
+  <text class="t n" x="253" y="249">39 页</text>
+  <text class="t n" x="252" y="271">38 条</text>
+
+  <text class="t s" x="30" y="314">t_wide　20000 行</text>
+  <rect class="pg" x="210" y="298" width="277" height="20"/>
+  <rect class="sp" x="210" y="320" width="276" height="20"/>
+  <text class="t n" x="495" y="313">305 页</text>
+  <text class="t n" x="494" y="335">304 条</text>
+
+  <text class="t s" x="30" y="378">t_w400　20000 行</text>
+  <rect class="pg" x="210" y="362" width="520" height="20"/>
+  <rect class="sp" x="210" y="384" width="519" height="20"/>
+  <text class="t n" x="738" y="377">573 页</text>
+  <text class="t n" x="737" y="399">572 条</text>
+</svg>
+</figure>
+
+两个后果值得记。
+
+第一，一行都没命中，也照样锁。`t_tiny` 只有 100 行，`WHERE k = 500` 一行都不匹配，`trx_rows_modified` 是 0，`data_locks` 里却有 102 条：100 个主键各一条，加 1 条 supremum，加 1 条表级 IX。
+
+第二，表尾插入照样被挡。持锁方在 RR 下扫 `t_big`（只改 20 行），另开一条连接插 `id = 30000`，这一行与 `k = 500` 毫无关系：
+
+```text
+ERROR 1205 (HY000) at line 5: Lock wait timeout exceeded; try restarting transaction
++-----------+----------+
+| ms_waited | inserted |
++-----------+----------+
+|    2000.8 |       -1 |
++-----------+----------+
+```
+
+外部计时 2110.6 ms，超时设的是 2 秒。同一条语句把持锁会话换成 RC：21 条锁、supremum 0 条，一条都不剩。
+
+所以上一篇那 20039 的正确读法是三段相加：**2 万个扫过的记录锁，加 38 个页尾间隙锁，加 1 个表级 IX。**
+
+## 六、换成点查：1 条和 2 条
 
 锁的大小跟着索引走，最能说明问题的是两种「都只命中一行」的写法。
 
@@ -211,7 +337,7 @@ ROLLBACK;
 
 **这就是「锁加在索引条目上」的最直接证据：同一条 UPDATE，命中的都是一行，走主键 1 条锁，走二级唯一索引 2 条锁 —— 因为要动两个索引里的条目。**
 
-## 六、范围查的空档：挡住一个根本不存在的 15
+## 七、范围查的空档：挡住一个根本不存在的 15
 
 `t_order` 只有 4 行，主键 5、10、30、40。持锁方 RR 下执行：
 
@@ -350,7 +476,7 @@ wall = 145.4 ms
 </svg>
 </figure>
 
-## 七、锁挡写，不挡普通 SELECT
+## 八、锁挡写，不挡普通 SELECT
 
 同一行上，一个事务改了不提交，另一个连接做两件事：
 
@@ -383,7 +509,7 @@ ERROR 1205 (HY000) at line 5: Lock wait timeout exceeded; try restarting transac
 
 顺带说一句，这也是为什么「加锁读」能读到别人刚提交的值，而普通 SELECT 读到的是自己事务开始时的样子。
 
-## 八、谁在等谁：两张表拼起来看
+## 九、谁在等谁：两张表拼起来看
 
 线上卡住的时候，你要回答的不是「有没有锁」，是「谁攥着、谁在等、等的是哪一行」。
 
@@ -432,7 +558,7 @@ ERROR 1205 (HY000) at line 5: Lock wait timeout exceeded; try restarting transac
 
 2694 在等，等的值是 1；攥着 1 的是 2693，它的 `trx_query` 是 `SELECT SLEEP(8)`，`age_s` 才 2 秒。三步走完，卡在哪一行、被谁卡的、卡了多久，都是现成的。
 
-## 九、死锁：0.47 秒成环，没等超时
+## 十、死锁：0.47 秒成环，没等超时
 
 两个事务反着改两行，环就闭合。A 先改 id=1、睡 1 秒、再改 id=2；B 隔 350 毫秒动手，先改 id=2、再改 id=1。
 
@@ -474,7 +600,7 @@ UPDATE t_account SET balance = balance + 1 WHERE id = 2
 
 **等锁和死锁是两回事：等锁是排队，等到超时；死锁是环，环一闭合就有人被砍。日志里 `(1)`、`(2)` 的顺序按发现顺序编，不是按谁先开始。**
 
-## 十、一条时间线：从一条 UPDATE 到一组锁读数
+## 十一、一条时间线：从一条 UPDATE 到一组锁读数
 
 把今天这套实验按时间排一下，你要复现就照着走：
 
@@ -487,6 +613,7 @@ UPDATE t_account SET balance = balance + 1 WHERE id = 2
 7. t+46：`05-hold-account.sql` + `11-blocker.sql`，`innodb_trx` 拍到 RUNNING 与 LOCK WAIT 两行，`data_locks` 拍到 GRANTED 与 WAITING 各一条，等待方 5001.2 毫秒超时。
 8. t+60：交叉更新，470.1 毫秒内成环，A 报 1213，日志落在 `WE ROLL BACK TRANSACTION (2)`。
 9. t+70：`10-reset.sql` 复位，整套可以重跑。
+10. 次日补跑：`run-pages.ps1` 只跑页数那一组 —— 造 5 张行数/行宽不同的表，各持锁 9 秒、2.5 秒后打探针，最后用 1205 验一次表尾插入；`12-reset.sql` 收尾，`t_big` 回到 20000 行。
 
 全部脚本在 `code/mysql-tx-lock/`，`run-all.ps1` 一条命令跑完，日志一次成型。想自己推演「不同 WHERE 会留多少锁」，可以玩这个[锁范围账本]({{ '/demo/mysql-lock/' | relative_url }})。
 
@@ -508,13 +635,15 @@ UPDATE t_account SET balance = balance + 1 WHERE id = 2
 - `11-blocker.sql`：等待方，超时 5 秒。
 - `08-deadlock-a.sql` / `08-deadlock-b.sql` / `09-deadlock-log.sql`：交叉更新与死锁日志。
 - `p-big.sql` / `p-account.sql` / `p-uniq.sql` / `p-order.sql` / `p-wait.sql` / `p-trx.sql`：数锁与看事务的探针。
-- `run-all.ps1`：把上面串成一次运行，日志一把出。
+- `12-pages-setup.sql` / `12-hold-rr-big.sql` / `12-hold-rr-wide.sql` / `12-hold-rr-w400.sql` / `12-hold-rr-small.sql` / `12-hold-rr-tiny.sql` / `12-hold-rc-big.sql` / `12-tail-insert.sql` / `12-reset.sql` / `p-pages.sql`：页数那一组，`supremum` 锁条数对索引页数。
+- `run-all.ps1`：把前九组串成一次运行，日志一把出；`run-pages.ps1` 单独跑页数那一组。
 
 ## 边界
 
 - 所有读数来自本机 Docker 里的 MySQL **8.0.46**、`innodb_page_size = 16384`、默认 `REPEATABLE-READ`、`innodb_lock_wait_timeout = 50`（单个脚本里改成 3 或 5）。换版本、换机器、换数据量都要重跑，别抄数字。
 - `data_locks` 的行数是「锁记录」条数，不是锁住的字节数，也不是锁住的行数；表级 IX 每个改表的事务都有一条，统计时要摘掉。
-- RR 那组 20038 条记录锁里，20000 条对应 20000 个主键值，剩下 38 条全挂在 `supremum pseudo-record` 上。这 38 条我没追成因，文中也没拿它推任何结论。
+- RR 那组 20038 条记录锁里，20000 条对应 20000 个主键值，剩下 38 条全挂在 `supremum pseudo-record` 上。这 38 条的解释见第五节：它随索引页数走，跟命中行数无关。
+- 第五节那套页数是按缓冲池里 `PAGE_TYPE = 'INDEX'` 的页数数的，`INNODB_BUFFER_PAGE` 不区分叶子页和非叶层，所以「减一」那一步是按五张表一致的表现推的，没有单独数非叶页。换页大小（比如 8K）页数会变，supremum 条数跟着变，得重跑。
 - 「RC 下不匹配行的锁拿了就放」是这次读数表现出来的现象（21 条 vs 20039 条），我没有在源码里逐行走一遍。
 - 死锁那一组的 470.1 毫秒，是从 B 开事务到它提交的全程，其中大部分时间在等 A 走到第二句；我没有单独量「成环到判定」的那几毫秒，所以文中只说「没等 10 秒超时」。
 - 这套实验要在 `performance_schema` 打开的前提下做；关掉的话 `data_locks` 是空的，别以为是没锁。

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: 锁范围账本：同一条 SQL 留几条锁，选一格直接算
-description: 选「WHERE 长什么样 + 隔离级别」，看记录锁有几条、锁不锁空档、别人插入会怎样——依据全部来自本仓库这一轮 2 万行表的实测；下面五道点一下就对答案的选择题。
+description: 选「WHERE 长什么样 + 隔离级别」，看记录锁有几条、锁不锁空档、别人插入会怎样——依据全部来自本仓库这一轮 2 万行表的实测；下面六道点一下就对答案的选择题。
 ---
 
 <p>同样一行结果，锁可能是 1 条，也可能是 20039 条。把「WHERE 长什么样」和「隔离级别」挑出来，五列结论直接给你。</p>
@@ -150,11 +150,11 @@ description: 选「WHERE 长什么样 + 隔离级别」，看记录锁有几条�
 })();
 </script>
 
-<h2>五道题，点一下就对答案</h2>
+<h2>六道题，点一下就对答案</h2>
 
 <div class="quiz">
   <div class="bar-q">
-    <span id="score">答对 0 / 0（共 5 题）</span>
+    <span id="score">答对 0 / 0（共 6 题）</span>
     <button id="resetQuiz" type="button">全部重来</button>
   </div>
   <div id="quizBody"></div>
@@ -192,6 +192,12 @@ description: 选「WHERE 长什么样 + 隔离级别」，看记录锁有几条�
       opts: ['是等锁超时把它回滚的', '谁先开始谁先被回滚', '被回滚的是第 (2) 个被记录的事务，靠死锁检测而不是靠 timeout', '两个事务都被回滚了'],
       answer: 3,
       why: '10 秒 timeout 一次都没用上。日志里 <code>(1)</code> 是 2697、<code>(2)</code> 是 2696，被回滚的 2696 就是先动手的 A，它的第二句报 1213。'
+    },
+    {
+      q: '同样 20000 行、同样只命中 20 行，把 <code>pad</code> 从 <code>varchar(8)</code> 换成 <code>varchar(400)</code>，RR 下挂在 <code>supremum pseudo-record</code> 上的锁从 38 条变成 572 条。这批锁跟着什么走？',
+      opts: ['跟着命中的 20 行走', '跟着表的总行数走', '跟着聚簇索引的叶子页数走', '跟着表级意向锁走'],
+      answer: 2,
+      why: '本机读数：<code>pad 8</code> 是 39 个索引页、38 条 supremum；<code>pad 200</code> 是 305 页、304 条；<code>pad 400</code> 是 573 页、572 条；100 行的小表只有 1 页、1 条。行数不变改行宽，条数跟着页数动；改命中行数（20 行 vs 20000 行）它一动不动。'
     }
   ];
 
