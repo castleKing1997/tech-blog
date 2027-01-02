@@ -2,7 +2,7 @@
 layout: default
 title: 「在 @PostConstruct 里 getBean(自己)，拿回来的不是 this」
 description: 一个 Bean 的十二步里，只有第 4、8 步会把对象交出去再拿回来；一旦有人在它初始化完成之前把早期引用要走，最后进池的就是那个引用。切面在身时，@PostConstruct 里 getBean(自己) 回来的是 CGLIB 代理（sameAsThis=false），摘掉切面就是 true；构造器注入的环抛 BeanCurrentlyInCreationException，销毁顺序严格倒着来，200 个 Bean 让每条 BPP 链过 200 遍。读数全在 spring-context 5.3.31 + JDK 8 上跑出。
-date: 2027-01-02 13:20:00 +0800
+date: 2027-01-02 12:20:00 +0800
 tags: [spring, bean, lifecycle, circular-dependency, ioc]
 ---
 
