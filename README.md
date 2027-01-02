@@ -27,6 +27,7 @@
 - `code/mysql-index` — 200 万行的索引页数账、回表与覆盖索引的耗时、深分页四种写法、key_len 算术、估算与实际的差
 - `code/mysql-tx-lock` — 2 万行表的锁条数（RR 20039 对 RC 21）、主键与唯一索引点查的 1 条/2 条、空档锁挡住不存在的 id、等锁与死锁日志、supremum 锁按叶子页数铺开（39 页 38 条 / 573 页 572 条）
 - `code/bean-lifecycle` — 一个 Bean 十二步的真实顺序、7 个 BeanPostProcessor 的乘法、`@PostConstruct` 里 `getBean(自己)` 拿回代理（sameAsThis=false）、构造器环报 BeanCurrentlyInCreationException、销毁严格倒序
+- `code/proxy-tx` — 自调用绕过代理壳（2 行提交）与走代理（0 行 + UnexpectedRollbackException）、JDK 与 CGLIB 两种代理类名、受检异常默认不回滚、`protected` 上注解静默失效、事务边界是「同一连接 + autoCommit=false」
 
 ## 演示页
 
@@ -41,5 +42,6 @@
 - `demo/mysql-index` — 读法账本（过滤走哪棵树 × 要哪些列，读多少索引项、回几次表）与自测题
 - `demo/mysql-lock` — 锁范围账本（WHERE 形态 × 隔离级别，留几条锁、锁不锁空档、别人能不能插）与自测题
 - `demo/bean-lifecycle` — 身份账本（注入方式 × 有没有切面 × 有没有环，`@PostConstruct` 里的 this 是谁、池里放的是谁）与自测题
+- `demo/proxy-tx` — 事务判官（谁在调 × 注解写在哪 × 异常怎么处理，进方法时有没有事务、事务名是谁、表里留几行）与自测题
 
 
