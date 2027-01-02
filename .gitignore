@@ -5,3 +5,4 @@ _site/
 code/hashmap-lab/build/
 code/jvm-lab/out/
 code/jvm-lab/logs/
+code/bean-lifecycle/out/
